@@ -28,9 +28,9 @@ A **dominating set** in a graph $G = (V, E)$ is a subset $D \subseteq V$ such th
 
 # The Furones Algorithm
 
-Furones v0.3.9 is a **linear-time candidate-comparison solver** for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.
+Furones v0.4.0 is a **linear-time candidate-comparison solver** for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.
 
-> **New in v0.3.9**: an **improvement phase** (`furones.improve`) applied to the pruned candidates — *union re-prune*, *weighted swap search*, *consensus forcing* and *final refinement* (see steps 7–8 below). A `candidates` option returns the ensemble to the caller.
+> **New in v0.4.0**: an **improvement phase** (`furones.improve`) applied to the pruned candidates — *union re-prune*, *weighted swap search*, *consensus forcing* and *final refinement* (see steps 7–8 below). A `candidates` option returns the ensemble to the caller.
 
 The pipeline consists of:
 

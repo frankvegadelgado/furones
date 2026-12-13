@@ -847,7 +847,7 @@ def is_two_approximation_certified(
     }
     return not forced_boundary or len(forced_ds) >= 2 * len(forced_boundary)
 
-def max_cut_bipartite(G: nx.Graph):
+def _max_cut_bipartite_expanded(G: nx.Graph):
     B = nx.Graph()
     for u, v in G.edges():
         B.add_edges_from([((u, 0), (v, 1)), ((u, 1), (v, 0))])
@@ -1025,9 +1025,9 @@ def spanning_tree_dominating_set(G: nx.Graph) -> Set[Any]:
         D.update(_prune_low_degree_first(C, S_T & comp))
     return D
 
-def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidates=None):
+def _find_dominating_set_legacy(graph, eps=1, consistency=False, improve=True, candidates=None):
     """
-    Compute a Furones v0.3.9 dominating set of an undirected graph.
+    Compute a Furones v0.4.0 dominating set of an undirected graph.
 
     The algorithm combines structural reductions with Baker's PTAS for planar graphs
     and linear original-graph sweeps on the original working graph.
@@ -1335,3 +1335,77 @@ def find_dominating_set_approximation(graph):
     #networkx doesn't have a guaranteed minimum dominating set function, so we use approximation
     dominating_set = nx.approximation.min_weighted_dominating_set(graph)
     return dominating_set
+
+
+def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidates=None,
+                        *, polynomial=True, lower_bound=0, info=None, modulator=None, compress_twins=True):
+    """Bundled Furones entrypoint; polynomial portfolio is the default.
+
+    The legacy Baker implementation is available only via polynomial=False
+    and is outside the SAT solver's runtime bound. In polynomial mode eps is
+    validated, but the auxiliary layer heuristic uses the fixed value 1;
+    no Baker approximation guarantee is claimed for this bounded portfolio.
+    """
+    if not 0 < eps <= 1:
+        raise ValueError("epsilon must be in (0,1]")
+    if not polynomial:
+        return _find_dominating_set_legacy(graph, eps, consistency, improve, candidates)
+    from .polynomial import find_dominating_set as bounded
+    result = bounded(graph, lower_bound=lower_bound, improve=improve,
+                     candidates=candidates, info=info,modulator=modulator,compress_twins=compress_twins)
+    if consistency and len(result)>2:
+        if nx.is_forest(graph):
+            result = tree_minimum_dominating_set(graph)
+            if candidates is not None:
+                candidates.append(set(result))
+            if info is not None:
+                info.update(size=len(result), consistency="exact forest DP")
+        else:
+            raise ApproximationNotCertifiedError(
+                "Polynomial portfolio has no 2-approximation certificate for this graph", result)
+    return result
+
+
+from .almost_tree import c0_dominating_set
+
+
+def max_cut_bipartite(G: nx.Graph, weights=None):
+    """Projected double-cover candidate without allocating either graph copy.
+
+    A bipartite component has two lifted components: choosing its cheaper
+    side directly is sufficient. A nonbipartite component's connected double
+    cover projects either side to the whole original component. Isolates
+    are included because domination requires them. Edge weights cannot
+    replace the lifting constraints, so this is a structural identity.
+    """
+    from .weighted_twins import integer_weights
+    cost = integer_weights(G, weights)
+    seen = set()
+    chosen = set()
+    from collections import deque
+    for root in G:
+        if root in seen:
+            continue
+        side = {root: 0}
+        parts = ([root], [])
+        queue = deque([root])
+        seen.add(root)
+        bipartite = True
+        while queue:
+            v = queue.popleft()
+            for u in G[v]:
+                if u not in side:
+                    side[u] = 1-side[v]
+                    parts[side[u]].append(u)
+                    seen.add(u)
+                    queue.append(u)
+                elif side[u] == side[v]:
+                    bipartite = False
+        if len(side) == 1:
+            chosen.add(root)
+        elif not bipartite:
+            chosen.update(side)
+        else:
+            best = min(parts, key=lambda vs: (sum(cost[v] for v in vs), len(vs)))
+            chosen.update(best)
+    return chosen

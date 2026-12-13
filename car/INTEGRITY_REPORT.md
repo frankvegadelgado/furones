@@ -1,11 +1,11 @@
-# Furones v0.3.9 Integrity Report
+# Furones v0.4.0 Integrity Report
 
 Generated: 2026-11-08T03:36:53.927261+00:00
 
 This is a human-readable Integrity Report prepared for Gauge Freedom Journal's
 AI-assistance/CAR expectation. It documents the exact-optimum measurement run
 against the installed Furones package; reproduce it with `pip install furones`
-(v0.3.9) followed by this script.
+(v0.4.0) followed by this script.
 
 CAR-001 and CAR-002 below are produced by this script; CAR-003 and CAR-004 are
 companion studies produced by `run_high_degree_experiment.py` and
@@ -125,7 +125,7 @@ percentages need not sum to 100.
 
 All four CAR studies are reproduced against the public Furones release:
 
-    pip install furones        # v0.3.9 or later
+    pip install furones        # v0.4.0 or later
     python run_integrity_measurements.py
     python run_high_degree_experiment.py
     python run_adversarial_experiment.py
@@ -137,7 +137,7 @@ responsible for any manuscript claims.
 
 ## Files
 
-- `CAR.furones-v0.3.9.json`
+- `CAR.furones-v0.4.0.json`
 - `CAR-001-ratio-constant.json`
 - `CAR-002-strategy-ablation.json`
 - `CAR-003-high-degree.json`

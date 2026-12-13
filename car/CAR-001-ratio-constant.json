@@ -5,7 +5,7 @@
     "generated_at_utc": "2026-11-08T03:36:53.927261+00:00",
     "tooling": "Reproducible measurement script executed against the installed Furones package (pip install furones).",
     "furones_root": "D:\\Work\\NP\\furones",
-    "furones_version_imported": "0.3.9",
+    "furones_version_imported": "0.4.0",
     "benchmark_name": "furones_v0_3_8_car_1000_exact_small_graphs",
     "benchmark_seed": 20260622,
     "benchmark_scope": "Deterministic 1000-instance benchmark of small graphs with exact optima found by exhaustive search; finite evidence only, not a universal approximation proof.",
