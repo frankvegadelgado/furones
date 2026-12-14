@@ -6,8 +6,7 @@ import itertools
 import networkx as nx
 from . import tscc_ds_reduction
 from . import baker_algo
-from .maxcut import maxcut_bipartite_min_side_linear
-from .improve import improve_dominating_set
+from .almost_tree import c0_dominating_set
 from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -804,58 +803,6 @@ def _prune_auxiliary_dominating_set(B: nx.Graph, D: Set[Any]) -> Set[Any]:
                 dom_count[u] -= 1
     return D
 
-def _choose_best_valid_candidate(G: nx.Graph, *candidates: Set[Any]) -> Set[Any]:
-    """Return the smallest candidate that is a valid dominating set of G.
-
-    Equal-size ties are resolved by first valid candidate order instead of
-    sorting string labels.  This removes an O(|D| log |D|) tie-breaker while
-    preserving the approximation-relevant quantity, namely candidate size.
-    """
-    best: Optional[Set[Any]] = None
-    for D in candidates:
-        D = prune_redundant_vertices_dominating(G, set(D))
-        if not nx.is_dominating_set(G, D):
-            continue
-        if best is None or len(D) < len(best):
-            best = D
-    if best is None:
-        raise RuntimeError("No valid dominating-set candidate was produced.")
-    return best
-
-
-def is_two_approximation_certified(
-    graph: nx.Graph,
-    reduced_graph: nx.Graph,
-    forced_ds: Set[Any],
-    dominating_set: Set[Any],
-) -> bool:
-    """
-    Linear-time sufficient check for the proved 2-approximation cases.
-
-    The certificate is intentionally conservative.  It accepts the tight case
-    and the non-tight case covered by the proved inequality |F| >= 2|F_R|.
-    It does not use the post-pruning boundary alone, and it does not
-    claim a universal 2-approximation for general graphs.
-    """
-    if not nx.is_dominating_set(graph, dominating_set):
-        return False
-
-    reduced_nodes = set(reduced_graph.nodes())
-    forced_boundary = {
-        v for v in reduced_nodes
-        if any(u in forced_ds for u in graph.neighbors(v))
-    }
-    return not forced_boundary or len(forced_ds) >= 2 * len(forced_boundary)
-
-def _max_cut_bipartite_expanded(G: nx.Graph):
-    B = nx.Graph()
-    for u, v in G.edges():
-        B.add_edges_from([((u, 0), (v, 1)), ((u, 1), (v, 0))])
-    result = maxcut_bipartite_min_side_linear(B, minimize_side=1)
-    D = {u for u, _ in result["side_1"]}
-    return D
-
-
 # ---------------------------------------------------------------------------
 # Spanning-tree candidate C_T
 # ---------------------------------------------------------------------------
@@ -1025,270 +972,39 @@ def spanning_tree_dominating_set(G: nx.Graph) -> Set[Any]:
         D.update(_prune_low_degree_first(C, S_T & comp))
     return D
 
-def _find_dominating_set_legacy(graph, eps=1, consistency=False, improve=True, candidates=None):
+#: Approximation parameter of Baker's PTAS in every call. Baker's algorithm tries ``k = ceil(1/eps)``
+#: shifts, and for ``k >= 2`` it solves each strip of the layering by brute force over all subsets of the
+#: strip, which is exponential in the size of the strip. For ``eps = 1`` (``k = 1``) every layer is a
+#: separator, there are no strips and no exponential step.
+BAKER_EPSILON = 1.0
+
+
+def lifted_tscc_baker_dominating_set(G: nx.Graph) -> Set[Any]:
+    """Baker's PTAS on the planar kernel of ``G``, lifted back to ``G`` and pruned.
+
+    The reduction of :mod:`furones.tscc_ds_reduction` (isolated and pendant rules) gives a planar kernel;
+    Baker's algorithm of :mod:`furones.baker_algo` runs on it with ``eps = BAKER_EPSILON`` (``k = 1``,
+    no exponential step), and the solution is lifted with the forced vertices and the isolated vertices.
     """
-    Compute a Furones v0.4.0 dominating set of an undirected graph.
-
-    The algorithm combines structural reductions with Baker's PTAS for planar graphs
-    and linear original-graph sweeps on the original working graph.
-    The dynamic greedy maximum-coverage candidate re-evaluates coverage after
-    every selection and attains the H(Δ+1) = (1 + ln(Δ+1)) guarantee, so the
-    returned set (the smallest valid candidate) never exceeds it.  The
-    closed-degree sweep protects high-coverage vertices, the
-    low-degree-witness sweep protects vertices that dominate many small private
-    witnesses, the medium-degree-witness sweep downweights high-degree booster noise,
-    the order-ownership witness sweep assigns moderate witnesses to deterministic high-degree owners,
-    the seed-and-complete sweep tries constant many high-coverage
-    starts followed by a best residual complement, and the Salvador-style
-    planar bipartite auxiliary reduction contributes a Baker-style weighted
-    planar-bipartite Dominating Set candidate, and the spanning-tree
-    candidate solves MDS exactly on a maximum degree-sum spanning tree and
-    prunes it in the original graph (exact on forests).  These are general heuristics, not special-case rules.  The final
-    answer is the smallest valid candidate after pruning.  With ``improve=True``
-    (the default) the improvement phase of ``furones.improve`` (union re-prune,
-    weighted swap search, consensus forcing, final refinement) then runs on the
-    candidates with a work budget linear in n + m; its result replaces the
-    portfolio minimum only when it is a smaller dominating set, so the
-    guarantee above is preserved.
-
-    Args:
-        improve (bool): run the improvement phase (default True).
-        candidates (list or None): if a list, it receives a copy of every
-            candidate set of the ensemble (sets of vertices of the input
-            graph, isolated vertices included) when the routine reaches the
-            final comparison.
-
-    Guarantees:
-        • For general graphs, the algorithm returns a valid dominating set.
-        • If the reduced instance is planar, the solution achieves a
-          (1 + ε)-approximation with respect to the reduced graph.
-        • The overall approximation factor depends on the reduction, lifting,
-          and optional consistency certificate; no exponential fallback is used
-          by this routine.
-
-    Args:
-        graph (nx.Graph):
-            An undirected NetworkX graph.
-        eps (float):
-            Approximation parameter ε ∈ (0, 1].
-
-        consistency (bool):
-            If True, require a linear-time certificate for the proved
-            2-approximation cases. No exponential fallback is used.
-
-    Returns:
-        set:
-            A dominating set of the input graph.
-
-    Raises:
-        ValueError:
-            If the input is invalid or ε ∉ (0, 1].
-        RuntimeError:
-            If a required structural assumption is violated.
-        ApproximationNotCertifiedError:
-            If consistency=True and the current linear-time proof conditions do
-            not certify a 2-approximation for this instance.
-    """
-
-    # --- Parameter validation ---
-    # Ensure ε is within the admissible PTAS range
-    if eps <= 0 or eps > 1:
-        raise ValueError("epsilon must be in this interval (0, 1].")
-
-    # Ensure the input is an undirected NetworkX graph
-    if not isinstance(graph, nx.Graph):
-        raise ValueError("Input must be an undirected NetworkX Graph.")
-
-    # --- Trivial cases ---
-    # If the graph has no vertices, domination is trivial
-    if graph.number_of_nodes() == 0:
-        return set()
-    if graph.number_of_edges() == 0:
-        return set(graph.nodes())
-
-    # --- Preprocessing ---
-    # Work on a cleaned copy of the graph:
-    #   • remove self-loops (irrelevant for domination)
-    #   • remove isolated vertices (handled separately)
-    working_graph = graph.copy()
-    working_graph.remove_edges_from(list(nx.selfloop_edges(working_graph)))
-
-    # Isolated vertices must belong to every dominating set
-    isolates = set(nx.isolates(working_graph))
-    working_graph.remove_nodes_from(isolates)
-
-    # If all vertices were isolated, they form the unique dominating set
-    if working_graph.number_of_nodes() == 0:
-        return isolates
-
-    # --- Early linear small-certificate phase ---
-    # Before entering the TSCC/planarity/Baker branch, compute the purely
-    # original-graph linear candidates.  On dense planted-dominator graphs this
-    # often finds a size-1 or size-2 dominating set immediately, avoiding the
-    # expensive and potentially lossy forest-projection path.  This is a
-    # general rule: any graph that admits such a small candidate benefits, and
-    # no planted structure is detected or hardcoded.
-    early_sweep = greedy_closed_degree_dominating_set(working_graph)
-    early_greedy = greedy_max_coverage_dominating_set(working_graph)
-    early_witness = low_degree_witness_dominating_set(working_graph)
-    early_medium = medium_degree_witness_dominating_set(working_graph)
-    early_owner_late = order_ownership_witness_dominating_set(working_graph, "late")
-    early_owner_early = order_ownership_witness_dominating_set(working_graph, "early")
-    early_seed = seed_and_complete_dominating_set(working_graph)
-    early_salvador = salvador_planar_bipartite_baker_candidate(working_graph, eps=eps)
-    early_rd_reverse = reverse_delete_dominating_set(working_graph, "reverse_input")
-    early_max_cut = max_cut_bipartite(working_graph)
-    early_spanning_tree = spanning_tree_dominating_set(working_graph)
-    early_candidate = _choose_best_valid_candidate(
-        working_graph,
-        early_sweep,
-        early_greedy,
-        early_witness,
-        early_medium,
-        early_owner_late,
-        early_owner_early,
-        early_seed,
-        early_salvador,
-        early_rd_reverse,
-        early_max_cut,
-        early_spanning_tree,
-    )
-    if len(early_candidate) <= 2:
-        early_candidate.update(isolates)
-        if nx.is_dominating_set(graph, early_candidate):
-            return early_candidate
-
-    # Additional deterministic reverse-delete orders are useful on some
-    # non-small-certificate cases, but they are evaluated only after the
-    # cheapest early certificate attempt fails.  This keeps dense k=2
-    # regressions fast without changing the asymptotic linear-time bound.
-    early_rd_input = reverse_delete_dominating_set(working_graph, "input")
-    early_rd_high = reverse_delete_dominating_set(working_graph, "high_degree")
-    early_rd_low = reverse_delete_dominating_set(working_graph, "low_degree")
-    early_candidate = _choose_best_valid_candidate(
-        working_graph,
-        early_candidate,
-        early_rd_input,
-        early_rd_high,
-        early_rd_low,
-    )
-    if len(early_candidate) <= 2:
-        early_candidate.update(isolates)
-        if nx.is_dominating_set(graph, early_candidate):
-            return early_candidate
-
-    # --- Reduction phase ---
-    # Reduce to a planar TSCC instance:
-    #   • G_reduced: reduced planar core
-    #   • forced_ds: vertices forced into any dominating set
-    #   • lift: maps solutions of G_reduced back to the original graph
-    G_reduced, forced_ds, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(
-        working_graph
-    )
-
-    # Baker's PTAS requires a planar reduced instance.  The reduction returns
-    # such an instance by construction, so v0.3.4 avoids an additional
-    # NetworkX planarity check here.  If a future reduction edit violates this
-    # invariant, the final domination validation on the original graph still
-    # protects correctness of the returned set.
-
-    # --- PTAS phase (on reduced graph) ---
-    if G_reduced:
-        # Relabel vertices to consecutive integers [0, ..., n-1]
-        # (required by the PTAS implementation)
-        mapping = {u: k for k, u in enumerate(G_reduced.nodes())}
+    work = G.copy()
+    work.remove_edges_from(list(nx.selfloop_edges(work)))
+    isolates = set(nx.isolates(work))
+    work.remove_nodes_from(isolates)
+    if work.number_of_nodes() == 0:
+        return set(isolates)
+    reduced, forced, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(work)
+    if reduced:
+        mapping = {u: k for k, u in enumerate(reduced.nodes())}
         unmapping = {k: u for u, k in mapping.items()}
-
-        # Build the internal graph representation expected by Baker's algorithm
-        G = baker_algo.Graph(G_reduced.number_of_nodes())
-        for u, v in G_reduced.edges():
-            G.add_edge(mapping[u], mapping[v])
-
-        # Compute a (1 + ε)-approximate dominating set on the reduced graph
-        ptas_sol = baker_algo.baker_ptas(G, eps, verbose=False)
-
-        # Translate the solution back to original vertex labels of G_reduced
-        md_reduced = {unmapping[u] for u in ptas_sol}
-
-        # --- Lifting phase ---
-        # Extend the reduced solution to a valid dominating set of the original graph
-        D = lift(md_reduced)
-
+        graph = baker_algo.Graph(reduced.number_of_nodes())
+        for u, v in reduced.edges():
+            graph.add_edge(mapping[u], mapping[v])
+        solution = baker_algo.baker_ptas(graph, BAKER_EPSILON, verbose=False)
+        lifted = lift({unmapping[u] for u in solution})
     else:
-        # Degenerate case: reduction collapses completely
-        # Use the forced vertices directly
-        D = forced_ds
+        lifted = forced
+    return prune_redundant_vertices_dominating(work, set(lifted)) | isolates
 
-    # --- Postprocessing and linear candidate comparison ---
-    # Candidate A is the reduced/lifted solution.  Candidate B is an
-    # independent closed-degree coverage sweep.  Candidate C is a
-    # low-degree-witness sweep that protects structural dominators adjacent to
-    # many degree-one/two witnesses.  Candidates D--G are
-    # reverse-delete scans in four deterministic linear orders.  Reverse-delete
-    # starts with all vertices selected and removes a vertex only when domination
-    # remains valid.  This is a general linear heuristic: it is not a special
-    # detector for universal vertices or planted dominators.  The final answer
-    # is the smallest valid candidate after the same pruning/validation step.
-    lifted_candidate = prune_redundant_vertices_dominating(working_graph, D)
-
-    pool = [
-        lifted_candidate,
-        early_candidate,
-        early_sweep,
-        early_greedy,
-        early_witness,
-        early_medium,
-        early_owner_late,
-        early_owner_early,
-        early_seed,
-        early_salvador,
-        early_rd_input,
-        early_rd_reverse,
-        early_max_cut,
-        early_spanning_tree,
-        early_rd_high,
-        early_rd_low,
-    ]
-    approximate_dominating_set = _choose_best_valid_candidate(working_graph, *pool)
-    if improve:
-        improved = improve_dominating_set(
-            working_graph,
-            [prune_redundant_vertices_dominating(working_graph, set(c)) for c in pool],
-        )
-        if improved and len(improved) < len(approximate_dominating_set) and nx.is_dominating_set(working_graph, improved):
-            approximate_dominating_set = set(improved)
-    if candidates is not None:
-        candidates.extend(set(c) | isolates for c in pool)
-
-
-    # --- Reintegration of isolated vertices ---
-    # All isolated vertices must be included to ensure domination
-    approximate_dominating_set.update(isolates)
-
-    # --- Verification (safety check) ---
-    # Validate that the constructed set is indeed dominating
-    # (runs in O(n + m))
-    if not nx.is_dominating_set(graph, approximate_dominating_set):
-        raise RuntimeError(
-            "Invalid solution: the computed set is not a dominating set."
-        )
-
-    if consistency:
-        certified = is_two_approximation_certified(
-            working_graph,
-            G_reduced,
-            forced_ds,
-            approximate_dominating_set - isolates,
-        )
-        if not certified:
-            raise ApproximationNotCertifiedError(
-                "Linear-time consistency checks cannot certify a 2-approximation "
-                "for this instance. A universal polynomial 2-approximation for "
-                "general Dominating Set would imply P = NP.",
-                approximate_dominating_set
-            )
-
-    return approximate_dominating_set
 
 def find_dominating_set_brute_force(graph):
     """
@@ -1338,18 +1054,45 @@ def find_dominating_set_approximation(graph):
 
 
 def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidates=None,
-                        *, polynomial=True, lower_bound=0, info=None, modulator=None, compress_twins=True):
-    """Bundled Furones entrypoint; polynomial portfolio is the default.
+                        *, polynomial=True, lower_bound=None, info=None, modulator=None,
+                        compress_twins=True):
+    """Uniform Furones entry point: an approximate minimum dominating set of ``graph``.
 
-    The legacy Baker implementation is available only via polynomial=False
-    and is outside the SAT solver's runtime bound. In polynomial mode eps is
-    validated, but the auxiliary layer heuristic uses the fixed value 1;
-    no Baker approximation guarantee is claimed for this bounded portfolio.
+    Every call runs the same pipeline (:mod:`furones.polynomial`). The strategy ``c0`` of
+    :mod:`furones.almost_tree` runs first, on a feedback vertex set ``modulator`` of the graph when
+    one is given and on one that it computes itself otherwise, and again, guided by the sets of
+    the other strategies, after them. The other strategies include Baker's PTAS on the planar
+    kernel of the graph (``lifted_tscc_baker_dominating_set``), run with ``eps = BAKER_EPSILON = 1``
+    in every call. The returned set is the smallest valid candidate, so it is never larger than
+    the output of ``c0``. ``c0`` takes the part of the solution inside the modulator from a
+    constant number of choices (the whole modulator, the empty set, and the modulator vertices of
+    the other strategies' sets), solves the forest outside it exactly for each, and runs in
+    linear time whatever the size of the modulator. Its output has at most ``|C| + |modulator|``
+    vertices for every dominating set ``C`` and is minimum on forests (``info['c0']['exact']``).
+
+    Args:
+        graph: a simple undirected NetworkX graph.
+        eps: accepted for compatibility and validated, in (0, 1]; Baker's algorithm always runs
+            with ``BAKER_EPSILON``, because for a smaller value it solves strips of the layering
+            by brute force over their subsets.
+        lower_bound: optional lower bound on the domination number known to the caller; a
+            candidate that reaches it is returned without running the remaining strategies.
+        modulator: optional feedback vertex set of ``graph`` (``graph`` minus ``modulator`` must
+            be a forest, otherwise ``ValueError``).
+        info: optional dict updated with the details of the run (``info['c0']`` holds
+            ``modulator_size``, ``exact``, ``trials``, ``choice``, ``size``); ``info['c0_guided']`` is the
+            same for the guided run.
+        consistency: raise ``ApproximationNotCertifiedError`` unless the result is certified (the
+            graph is a forest).
+        improve, candidates, compress_twins: as in :mod:`furones.polynomial`.
+        polynomial: kept for compatibility; only ``True`` is accepted.
     """
+    if lower_bound is None:
+        lower_bound = 0
     if not 0 < eps <= 1:
         raise ValueError("epsilon must be in (0,1]")
     if not polynomial:
-        return _find_dominating_set_legacy(graph, eps, consistency, improve, candidates)
+        raise ValueError("the non-polynomial implementation was removed; every call runs the same pipeline")
     from .polynomial import find_dominating_set as bounded
     result = bounded(graph, lower_bound=lower_bound, improve=improve,
                      candidates=candidates, info=info,modulator=modulator,compress_twins=compress_twins)
@@ -1364,9 +1107,6 @@ def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidate
             raise ApproximationNotCertifiedError(
                 "Polynomial portfolio has no 2-approximation certificate for this graph", result)
     return result
-
-
-from .almost_tree import c0_dominating_set
 
 
 def max_cut_bipartite(G: nx.Graph, weights=None):

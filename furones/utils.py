@@ -52,19 +52,6 @@ def get_extension_without_dot(filepath):
     _, ext = os.path.splitext(filename)
     return ext[1:] if ext else None
 
-def has_one_on_diagonal(adjacency_matrix):
-    """
-    Checks if there is a 1 on the diagonal of a SciPy sparse matrix.
-
-    Args:
-      adjacency_matrix: A SciPy sparse matrix (e.g., csc_matrix) representing the adjacency matrix.
-
-    Returns:
-        True if there is a 1 on the diagonal, False otherwise.
-    """
-    diagonal = adjacency_matrix.diagonal()
-    return np.any(diagonal == 1)
-
 def generate_short_hash(length=6):
     """Generates a short random alphanumeric hash string.
 
@@ -201,57 +188,3 @@ def sparse_matrix_to_graph(adj_matrix, is_directed=False):
                 graph.add_edge(i, j)
     
     return graph
-
-def is_vertex_redundant(graph, vertex, vertex_set):
-    """
-    Check if a vertex does not cover any edge that a set of vertices does not already cover.
-
-    Parameters:
-    - graph: A NetworkX graph.
-    - vertex: The vertex to check.
-    - vertex_set: A set of vertices.
-
-    Returns:
-    - True if the vertex does not cover any additional edge, False otherwise.
-    """
-    # Get all edges covered by the vertex set
-    edges_covered_by_set = set()
-    for v in vertex_set:
-        edges_covered_by_set.update(graph.edges(v))
-
-    # Get all edges covered by the vertex
-    edges_covered_by_vertex = set(graph.edges(vertex))
-
-    # Check if the edges covered by the vertex are a subset of the edges covered by the set
-    return edges_covered_by_vertex.issubset(edges_covered_by_set)
-
-def is_vertex_cover(graph, vertex_cover):
-    """
-    Verifies if a given set of vertices is a valid dominating set for the graph.
-
-    Args:
-        graph (nx.Graph): The input graph.
-        vertex_cover (set): A set of vertices to check.
-
-    Returns:
-        bool: True if the set is a valid dominating set, False otherwise.
-    """
-    for u, v in graph.edges():
-        if u not in vertex_cover and v not in vertex_cover:
-            return False
-    return True
-
-def is_independent_set(G, subset):
-    """
-    Checks if a subset of nodes forms an independent set in the graph.
-    """
-    for u in subset:
-        for v in subset:
-            if u != v and G.has_edge(u, v):
-                return False
-    return True
-
-def compute_weight(G, nodes):
-    """Compute the total weight of a set of nodes."""
-    return sum(G.nodes[node]['weight'] for node in nodes)
-

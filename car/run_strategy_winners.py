@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from furones import algorithm as A  # noqa: E402
 from furones import baker_algo, tscc_ds_reduction  # noqa: E402
+from furones.almost_tree import c0_dominating_set  # noqa: E402
 from furones.improve import improvement_steps  # noqa: E402
 
 
@@ -68,6 +69,7 @@ def _lifted_tscc_baker(G: nx.Graph, eps: float = 1.0) -> Set[Any]:
 
 
 STRATEGIES: List[Tuple[str, Callable[[nx.Graph], Set[Any]]]] = [
+    ("c0", lambda G: c0_dominating_set(G)),
     ("lifted_tscc_baker", _lifted_tscc_baker),
     ("closed_degree_sweep", A.greedy_closed_degree_dominating_set),
     ("greedy_max_coverage", A.greedy_max_coverage_dominating_set),
@@ -86,7 +88,9 @@ STRATEGIES: List[Tuple[str, Callable[[nx.Graph], Set[Any]]]] = [
 ]
 # Improvement strategies (furones.improve): computed from the pruned base candidates of the same instance.
 IMPROVEMENT_NAMES = ["union_reprune", "swap_search", "consensus_forcing", "final_refinement"]
-STRATEGY_NAMES = [name for name, _ in STRATEGIES] + IMPROVEMENT_NAMES
+# c0 run again on the modulator vertices of the sets of the strategies above (as in furones.polynomial).
+GUIDED_NAME = "c0_guided"
+STRATEGY_NAMES = [name for name, _ in STRATEGIES] + [GUIDED_NAME] + IMPROVEMENT_NAMES
 
 
 def _working_graph(graph: nx.Graph) -> Tuple[nx.Graph, Set[Any]]:
@@ -123,6 +127,8 @@ def run_strategies(graph: nx.Graph) -> Dict[str, Dict[str, Any]]:
 
     for name, fn in STRATEGIES:
         record(name, lambda fn=fn: fn(W), time.perf_counter())
+
+    record(GUIDED_NAME, lambda: c0_dominating_set(W, seeds=list(base_sets)), time.perf_counter())
 
     t0 = time.perf_counter()
     try:

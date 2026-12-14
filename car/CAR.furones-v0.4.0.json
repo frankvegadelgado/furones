@@ -1,7 +1,7 @@
 {
-  "id": "car:4846a19aa5fd7bf358c1e9b07cf3c37efa51fe20298266f67f1761455820d65e",
+  "id": "car:9042cd4294a4382f11a3bcee64739b7393ba8d1dc6de4f3bc2db7cf6be396f0a",
   "run_id": "furones-v0.4.0-car-2026-11-07-1000-exact",
-  "created_at": "2026-11-08T03:36:53.927261+00:00",
+  "created_at": "2026-12-14T01:30:42.804486+00:00",
   "run": {
     "kind": "measurement",
     "name": "Furones v0.4.0 1000-instance exact small-graph CAR benchmark",
@@ -32,7 +32,7 @@
     "scope_warning": "Finite exact benchmark evidence only; not a proof of a universal constant approximation ratio."
   },
   "policy_ref": {
-    "hash": "sha256:297d2033d6ef3b1accccabfca8d6d9190dc4dceb6e3e7c23ac6b2c62c57d975c",
+    "hash": "sha256:c2ba8db6df6333e2ed0116749c84dfa7046bb2f177e462b39e0e82a677d723e4",
     "egress": false,
     "estimator": "local-scripted-exhaustive-measurement"
   },
@@ -45,22 +45,22 @@
     {
       "claim_type": "CAR-001-ratio-constant",
       "path": "car/CAR-001-ratio-constant.json",
-      "sha256": "sha256:4846a19aa5fd7bf358c1e9b07cf3c37efa51fe20298266f67f1761455820d65e"
+      "sha256": "sha256:9042cd4294a4382f11a3bcee64739b7393ba8d1dc6de4f3bc2db7cf6be396f0a"
     },
     {
       "claim_type": "CAR-002-strategy-ablation",
       "path": "car/CAR-002-strategy-ablation.json",
-      "sha256": "sha256:4fb0428a081e195b1f6801c280262f69b8f2f61a013a0e7f66909d529624b3b8"
+      "sha256": "sha256:01952e822a8f9e10509111d5fcbe9c636685f8c1cb38299ecdd61c841eb052bf"
     },
     {
       "claim_type": "INTEGRITY-REPORT",
       "path": "car/INTEGRITY_REPORT.md",
-      "sha256": "sha256:297d2033d6ef3b1accccabfca8d6d9190dc4dceb6e3e7c23ac6b2c62c57d975c"
+      "sha256": "sha256:c2ba8db6df6333e2ed0116749c84dfa7046bb2f177e462b39e0e82a677d723e4"
     },
     {
       "claim_type": "car-benchmark-cases",
       "path": "car/car_benchmark_cases.csv",
-      "sha256": "sha256:89dc76d9c5f1b9968b39892b04b92fa99b904af112e57505ec715d7e70c5e9df"
+      "sha256": "sha256:d876208761f244b90c835913f88cf11b849592f5dfa0837e20b352f3f6b313da"
     },
     {
       "claim_type": "family-summary",
@@ -70,17 +70,17 @@
     {
       "claim_type": "strategy-ablation-by-instance",
       "path": "car/strategy_ablation_by_instance.csv",
-      "sha256": "sha256:38770448c212ba399bc5f169a14e945d9e8bf1d7c90e9e9d6742ce2f55d9a3d4"
+      "sha256": "sha256:6a922a20e04f68160234d65277700405a73672f79cbe63201b98dfb21f2f1c0e"
     },
     {
       "claim_type": "strategy-ablation-summary",
       "path": "car/strategy_ablation_summary.csv",
-      "sha256": "sha256:77b817348ccc441df9b4abb669eda206e5ffeaa9c65a9560bfac7b13cc70be31"
+      "sha256": "sha256:638629ad93231f6772e0c69a8782d9143596809ac90f4e8a075b7e9f59ba1897"
     },
     {
       "claim_type": "run-integrity-measurements",
       "path": "car/run_integrity_measurements.py",
-      "sha256": "sha256:4d99db276b57a7ea7e3c7ee83c4d5e60dc4adab2b12c223cea127cd1640bf5b6"
+      "sha256": "sha256:88a7fbaf24aff7cc11d46db67009944a1cc17596885c8b7c109496838907b442"
     }
   ],
   "checkpoints": [

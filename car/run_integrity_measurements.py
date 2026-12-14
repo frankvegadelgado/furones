@@ -65,6 +65,7 @@ _ensure_furones_importable()
 
 from furones import __version__ as FURONES_VERSION
 from furones import baker_algo, tscc_ds_reduction
+from furones.almost_tree import c0_dominating_set
 from furones.improve import improvement_steps
 from furones.algorithm import (
     find_dominating_set,
@@ -78,6 +79,7 @@ from furones.algorithm import (
     reverse_delete_dominating_set,
     salvador_planar_bipartite_baker_candidate,
     seed_and_complete_dominating_set,
+    spanning_tree_dominating_set,
 )
 
 
@@ -342,6 +344,7 @@ CandidateFn = Callable[[nx.Graph], set[Any]]
 
 
 STRATEGIES: list[tuple[str, CandidateFn]] = [
+    ("c0", lambda G: c0_dominating_set(G)),
     ("greedy_max_coverage", greedy_max_coverage_dominating_set),
     ("closed_degree", greedy_closed_degree_dominating_set),
     ("low_degree_witness", low_degree_witness_dominating_set),
@@ -349,6 +352,8 @@ STRATEGIES: list[tuple[str, CandidateFn]] = [
     ("order_ownership_late", lambda G: order_ownership_witness_dominating_set(G, "late")),
     ("order_ownership_early", lambda G: order_ownership_witness_dominating_set(G, "early")),
     ("seed_and_complete", seed_and_complete_dominating_set),
+    ("four_seeds", lambda G: seed_and_complete_dominating_set(G, seed_limit=4)),
+    ("spanning_forest_dp", spanning_tree_dominating_set),
     ("salvador_auxiliary", salvador_planar_bipartite_baker_candidate),
     ("max_cut_double_cover", max_cut_bipartite),
     ("reverse_delete_input", lambda G: reverse_delete_dominating_set(G, "input")),
@@ -358,6 +363,9 @@ STRATEGIES: list[tuple[str, CandidateFn]] = [
     ("lifted_tscc_baker", lifted_tscc_baker_candidate),
 ]
 
+# c0 run with the base candidates as seeds (the choices C_j inter X), as Furones does after its generators.
+GUIDED_NAME = "c0_guided"
+
 # Improvement strategies (furones.improve). They are not base strategies: each one is computed from the pruned base
 # candidates above (and from the sets found by the improvement strategies before it).
 IMPROVEMENT_STRATEGIES: list[str] = [
@@ -366,7 +374,7 @@ IMPROVEMENT_STRATEGIES: list[str] = [
     "consensus_forcing",
     "final_refinement",
 ]
-ALL_STRATEGY_NAMES: list[str] = [name for name, _ in STRATEGIES] + IMPROVEMENT_STRATEGIES
+ALL_STRATEGY_NAMES: list[str] = [name for name, _ in STRATEGIES] + [GUIDED_NAME] + IMPROVEMENT_STRATEGIES
 
 
 def has_universal_vertex(G: nx.Graph) -> bool:
@@ -462,6 +470,11 @@ def run_measurements() -> tuple[
 
         for strategy_name, strategy_fn in STRATEGIES:
             measure(strategy_name, lambda fn=strategy_fn: fn(H))
+
+        measure(
+            GUIDED_NAME,
+            lambda: c0_dominating_set(H, seeds=[set(s) for s in base_sets]) if H.number_of_nodes() else set(),
+        )
 
         # Improvement strategies, computed once from the pruned base candidates; the time of the whole phase is
         # charged to the first step and each later step is timed on its own conversion only.

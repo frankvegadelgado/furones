@@ -8,7 +8,6 @@ __all__ = [
     "utils",
     "tscc_ds_reduction",
     "baker_algo",
-    "maxcut",
     "weighted_search",
     "improve",
     "algorithm", "almost_tree",

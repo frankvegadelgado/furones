@@ -298,7 +298,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 296,1296,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 297,1297,circulant_efficient,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
 298,1298,cocktail_multipartite,7,12,3,4,2,2,True,1.0,1.4286,4.0,True,True
-299,1299,random_regular,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
+299,1299,random_regular,12,36,6,6,2,3,True,1.5,1.1667,4.0,True,False
 300,1300,random_dense,12,28,2,6,3,3,True,1.0,1.75,4.0,True,True
 301,1301,greedy_trap,13,16,1,4,3,3,True,1.0,1.1538,4.0,True,True
 302,1302,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -368,7 +368,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 366,1366,perfect_code_perturbed,15,32,4,5,3,3,True,1.0,1.2,4.0,True,True
 367,1367,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 368,1368,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-369,1369,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+369,1369,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 370,1370,random_dense,16,47,3,8,3,3,True,1.0,1.6875,4.0,True,True
 371,1371,greedy_trap,16,19,1,4,4,4,True,1.0,1.25,4.0,True,True
 372,1372,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -452,7 +452,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 450,1450,perfect_code_perturbed,9,18,4,4,2,2,True,1.0,1.1111,4.0,True,True
 451,1451,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 452,1452,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-453,1453,random_regular,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
+453,1453,random_regular,12,36,6,6,2,3,True,1.5,1.1667,4.0,True,False
 454,1454,random_dense,12,34,3,8,2,2,True,1.0,1.5,4.0,True,True
 455,1455,greedy_trap,15,19,1,4,4,4,True,1.0,1.3333,4.0,True,True
 456,1456,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -648,7 +648,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 646,1646,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 647,1647,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 648,1648,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-649,1649,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+649,1649,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 650,1650,random_dense,14,27,2,6,4,4,True,1.0,2.0,4.0,True,True
 651,1651,greedy_trap,9,9,1,4,2,2,True,1.0,1.1111,4.0,True,True
 652,1652,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -711,7 +711,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 709,1709,perfect_code_perturbed,7,15,4,5,2,2,True,1.0,1.7143,4.0,True,True
 710,1710,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 711,1711,cocktail_multipartite,8,20,4,6,2,2,True,1.0,1.75,4.0,True,True
-712,1712,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+712,1712,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 713,1713,random_dense,12,40,4,9,2,2,True,1.0,1.6667,4.0,True,True
 714,1714,greedy_trap,12,18,2,5,3,3,True,1.0,1.5,4.0,True,True
 715,1715,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -914,7 +914,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 912,1912,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 913,1913,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 914,1914,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-915,1915,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+915,1915,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 916,1916,random_dense,8,10,1,4,3,3,True,1.0,1.875,4.0,True,True
 917,1917,greedy_trap,6,6,1,3,2,2,True,1.0,1.3333,4.0,True,True
 918,1918,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -1005,7 +1005,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1003,2003,perfect_code_perturbed,8,12,3,3,2,2,True,1.0,1.0,4.0,True,True
 1004,2004,circulant_efficient,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
 1005,2005,cocktail_multipartite,6,12,4,4,2,2,True,1.0,1.6667,4.0,True,True
-1006,2006,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+1006,2006,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 1007,2007,random_dense,10,26,4,8,2,2,True,1.0,1.8,4.0,True,True
 1008,2008,greedy_trap,9,10,1,4,2,2,True,1.0,1.1111,4.0,True,True
 1009,2009,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -1117,14 +1117,14 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1115,2115,perfect_code_perturbed,16,35,4,5,4,4,True,1.0,1.5,4.0,True,True
 1116,2116,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 1117,2117,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-1118,2118,random_regular,14,49,7,7,2,2,True,1.0,1.1429,4.0,True,True
+1118,2118,random_regular,14,49,7,7,2,3,True,1.5,1.1429,4.0,True,False
 1119,2119,random_dense,10,23,3,7,2,2,True,1.0,1.6,4.0,True,True
 1120,2120,greedy_trap,15,21,2,4,4,4,True,1.0,1.3333,4.0,True,True
 1121,2121,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
 1122,2122,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 1123,2123,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 1124,2124,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-1125,2125,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+1125,2125,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 1126,2126,random_dense,10,15,1,7,2,2,True,1.0,1.6,4.0,True,True
 1127,2127,greedy_trap,10,16,2,4,2,2,True,1.0,1.0,4.0,True,True
 1128,2128,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -1243,7 +1243,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1241,2241,perfect_code_perturbed,15,32,4,5,3,3,True,1.0,1.2,4.0,True,True
 1242,2242,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 1243,2243,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-1244,2244,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+1244,2244,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 1245,2245,random_dense,10,32,5,8,2,2,True,1.0,1.8,4.0,True,True
 1246,2246,greedy_trap,16,22,1,5,4,4,True,1.0,1.5,4.0,True,True
 1247,2247,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -1292,7 +1292,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1290,2290,perfect_code_perturbed,9,18,4,4,2,2,True,1.0,1.1111,4.0,True,True
 1291,2291,circulant_efficient,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
 1292,2292,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-1293,2293,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+1293,2293,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 1294,2294,random_dense,10,29,4,8,2,2,True,1.0,1.8,4.0,True,True
 1295,2295,greedy_trap,14,17,1,4,3,3,True,1.0,1.0714,4.0,True,True
 1296,2296,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -1369,7 +1369,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1367,2367,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 1368,2368,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 1369,2369,cocktail_multipartite,6,12,4,4,2,2,True,1.0,1.6667,4.0,True,True
-1370,2370,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+1370,2370,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 1371,2371,random_dense,16,54,4,9,2,2,True,1.0,1.25,4.0,True,True
 1372,2372,greedy_trap,16,18,1,4,4,4,True,1.0,1.25,4.0,True,True
 1373,2373,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -1397,7 +1397,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1395,2395,perfect_code_perturbed,15,32,4,5,3,3,True,1.0,1.2,4.0,True,True
 1396,2396,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 1397,2397,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-1398,2398,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+1398,2398,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 1399,2399,random_dense,12,28,2,8,2,2,True,1.0,1.5,4.0,True,True
 1400,2400,greedy_trap,7,7,1,3,2,2,True,1.0,1.1429,4.0,True,True
 1401,2401,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -1439,7 +1439,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1437,2437,perfect_code_perturbed,11,24,4,5,3,3,True,1.0,1.6364,4.0,True,True
 1438,2438,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 1439,2439,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-1440,2440,random_regular,14,49,7,7,2,2,True,1.0,1.1429,4.0,True,True
+1440,2440,random_regular,14,49,7,7,2,3,True,1.5,1.1429,4.0,True,False
 1441,2441,random_dense,14,33,2,8,3,3,True,1.0,1.9286,4.0,True,True
 1442,2442,greedy_trap,12,15,1,4,3,3,True,1.0,1.25,4.0,True,True
 1443,2443,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -1509,7 +1509,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1507,2507,perfect_code_perturbed,13,27,4,5,3,3,True,1.0,1.3846,4.0,True,True
 1508,2508,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 1509,2509,cocktail_multipartite,6,12,4,4,2,2,True,1.0,1.6667,4.0,True,True
-1510,2510,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+1510,2510,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 1511,2511,random_dense,14,53,5,12,2,2,True,1.0,1.8571,4.0,True,True
 1512,2512,greedy_trap,16,22,1,4,4,4,True,1.0,1.25,4.0,True,True
 1513,2513,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -1950,7 +1950,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 1948,2948,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 1949,2949,circulant_efficient,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
 1950,2950,cocktail_multipartite,9,26,5,7,2,2,True,1.0,1.7778,4.0,True,True
-1951,2951,random_regular,10,25,5,5,2,2,True,1.0,1.2,4.0,True,True
+1951,2951,random_regular,10,25,5,5,2,3,True,1.5,1.2,4.0,True,False
 1952,2952,random_dense,8,12,2,5,3,3,True,1.0,2.25,4.0,True,True
 1953,2953,greedy_trap,12,15,1,4,3,3,True,1.0,1.25,4.0,True,True
 1954,2954,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -2230,7 +2230,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 2228,3228,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 2229,3229,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 2230,3230,cocktail_multipartite,12,53,8,10,2,2,True,1.0,1.8333,4.0,True,True
-2231,3231,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+2231,3231,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 2232,3232,random_dense,8,7,1,3,2,2,True,1.0,1.0,4.0,True,True
 2233,3233,greedy_trap,7,7,1,3,2,2,True,1.0,1.1429,4.0,True,True
 2234,3234,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -2573,7 +2573,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 2571,3571,perfect_code_perturbed,9,19,4,5,2,2,True,1.0,1.3333,4.0,True,True
 2572,3572,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 2573,3573,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-2574,3574,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+2574,3574,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 2575,3575,random_dense,12,32,2,7,2,2,True,1.0,1.3333,4.0,True,True
 2576,3576,greedy_trap,8,11,1,4,2,2,True,1.0,1.25,4.0,True,True
 2577,3577,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -2594,7 +2594,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 2592,3592,perfect_code_perturbed,11,24,4,5,3,3,True,1.0,1.6364,4.0,True,True
 2593,3593,circulant_efficient,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
 2594,3594,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-2595,3595,random_regular,12,30,5,5,2,2,True,1.0,1.0,4.0,True,True
+2595,3595,random_regular,12,30,5,5,2,3,True,1.5,1.0,4.0,True,False
 2596,3596,random_dense,14,45,3,9,2,2,True,1.0,1.4286,4.0,True,True
 2597,3597,greedy_trap,9,9,1,3,3,3,True,1.0,1.3333,4.0,True,True
 2598,3598,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -3084,7 +3084,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3082,4082,perfect_code_perturbed,9,18,4,4,2,2,True,1.0,1.1111,4.0,True,True
 3083,4083,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 3084,4084,cocktail_multipartite,8,16,4,4,2,2,True,1.0,1.25,4.0,True,True
-3085,4085,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+3085,4085,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 3086,4086,random_dense,8,20,2,7,1,1,True,1.0,1.0,4.0,True,True
 3087,4087,greedy_trap,10,13,2,4,3,3,True,1.0,1.5,4.0,True,True
 3088,4088,geometric_setcover,10,10,1,3,4,4,True,1.0,1.6,4.0,True,True
@@ -3126,7 +3126,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3124,4124,perfect_code_perturbed,13,27,4,5,3,3,True,1.0,1.3846,4.0,True,True
 3125,4125,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 3126,4126,cocktail_multipartite,10,32,6,8,2,2,True,1.0,1.8,4.0,True,True
-3127,4127,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+3127,4127,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 3128,4128,random_dense,16,71,6,11,2,2,True,1.0,1.5,4.0,True,True
 3129,4129,greedy_trap,12,17,1,5,3,3,True,1.0,1.5,4.0,True,True
 3130,4130,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -3427,7 +3427,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3425,4425,perfect_code_perturbed,8,14,3,5,2,2,True,1.0,1.5,4.0,True,True
 3426,4426,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 3427,4427,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-3428,4428,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+3428,4428,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 3429,4429,random_dense,10,20,2,7,2,2,True,1.0,1.6,4.0,True,True
 3430,4430,greedy_trap,9,12,1,4,2,2,True,1.0,1.1111,4.0,True,True
 3431,4431,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -3483,7 +3483,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3481,4481,perfect_code_perturbed,13,28,4,5,3,3,True,1.0,1.3846,4.0,True,True
 3482,4482,circulant_efficient,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
 3483,4483,cocktail_multipartite,5,6,2,3,2,2,True,1.0,1.6,4.0,True,True
-3484,4484,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+3484,4484,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 3485,4485,random_dense,16,95,8,14,2,2,True,1.0,1.875,4.0,True,True
 3486,4486,greedy_trap,11,16,2,3,3,3,True,1.0,1.0909,4.0,True,True
 3487,4487,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -3742,7 +3742,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3740,4740,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 3741,4741,circulant_efficient,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
 3742,4742,cocktail_multipartite,9,30,6,7,2,2,True,1.0,1.7778,4.0,True,True
-3743,4743,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+3743,4743,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 3744,4744,random_dense,10,21,1,7,2,2,True,1.0,1.6,4.0,True,True
 3745,4745,greedy_trap,12,15,2,4,3,3,True,1.0,1.25,4.0,True,True
 3746,4746,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -3847,7 +3847,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3845,4845,perfect_code_perturbed,8,13,3,4,2,2,True,1.0,1.25,4.0,True,True
 3846,4846,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 3847,4847,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-3848,4848,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+3848,4848,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 3849,4849,random_dense,16,51,4,9,3,3,True,1.0,1.875,4.0,True,True
 3850,4850,greedy_trap,14,16,1,4,4,4,True,1.0,1.4286,4.0,True,True
 3851,4851,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -3896,7 +3896,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3894,4894,perfect_code_perturbed,8,14,3,4,2,2,True,1.0,1.25,4.0,True,True
 3895,4895,circulant_efficient,14,56,8,8,2,2,True,1.0,1.2857,4.0,True,True
 3896,4896,cocktail_multipartite,9,26,5,7,2,2,True,1.0,1.7778,4.0,True,True
-3897,4897,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+3897,4897,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 3898,4898,random_dense,16,56,5,9,3,3,True,1.0,1.875,4.0,True,True
 3899,4899,greedy_trap,11,13,1,4,3,3,True,1.0,1.3636,4.0,True,True
 3900,4900,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -3910,7 +3910,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3908,4908,perfect_code_perturbed,7,14,4,4,2,2,True,1.0,1.4286,4.0,True,True
 3909,4909,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 3910,4910,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-3911,4911,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+3911,4911,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 3912,4912,random_dense,8,11,1,4,2,2,True,1.0,1.25,4.0,True,True
 3913,4913,greedy_trap,13,20,1,6,3,3,True,1.0,1.6154,4.0,True,True
 3914,4914,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -3959,7 +3959,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 3957,4957,perfect_code_perturbed,11,22,4,4,3,3,True,1.0,1.3636,4.0,True,True
 3958,4958,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 3959,4959,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-3960,4960,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+3960,4960,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 3961,4961,random_dense,14,39,3,9,3,3,True,1.0,2.1429,4.0,True,True
 3962,4962,greedy_trap,13,16,1,4,3,3,True,1.0,1.1538,4.0,True,True
 3963,4963,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -4064,7 +4064,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 4062,5062,perfect_code_perturbed,13,26,4,4,3,3,True,1.0,1.1538,4.0,True,True
 4063,5063,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 4064,5064,cocktail_multipartite,7,12,3,4,2,2,True,1.0,1.4286,4.0,True,True
-4065,5065,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+4065,5065,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 4066,5066,random_dense,8,18,3,6,2,2,True,1.0,1.75,4.0,True,True
 4067,5067,greedy_trap,16,21,1,4,4,4,True,1.0,1.25,4.0,True,True
 4068,5068,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -4428,7 +4428,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 4426,5426,perfect_code_perturbed,8,12,3,3,2,2,True,1.0,1.0,4.0,True,True
 4427,5427,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 4428,5428,cocktail_multipartite,10,37,7,8,2,2,True,1.0,1.8,4.0,True,True
-4429,5429,random_regular,12,30,5,5,2,2,True,1.0,1.0,4.0,True,True
+4429,5429,random_regular,12,30,5,5,2,3,True,1.5,1.0,4.0,True,False
 4430,5430,random_dense,16,56,5,11,2,2,True,1.0,1.5,4.0,True,True
 4431,5431,greedy_trap,11,17,2,6,3,3,True,1.0,1.9091,4.0,True,True
 4432,5432,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -5072,7 +5072,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5070,6070,perfect_code_perturbed,8,12,3,3,2,2,True,1.0,1.0,4.0,True,True
 5071,6071,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 5072,6072,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-5073,6073,random_regular,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
+5073,6073,random_regular,10,20,4,4,2,3,True,1.5,1.0,4.0,True,False
 5074,6074,random_dense,16,88,7,13,2,2,True,1.0,1.75,4.0,True,True
 5075,6075,greedy_trap,8,14,2,5,2,2,True,1.0,1.5,4.0,True,True
 5076,6076,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -5156,7 +5156,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5154,6154,perfect_code_perturbed,15,30,4,4,3,3,True,1.0,1.0,4.0,True,True
 5155,6155,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 5156,6156,cocktail_multipartite,13,62,9,11,2,2,True,1.0,1.8462,4.0,True,True
-5157,6157,random_regular,14,49,7,7,2,2,True,1.0,1.1429,4.0,True,True
+5157,6157,random_regular,14,49,7,7,2,3,True,1.5,1.1429,4.0,True,False
 5158,6158,random_dense,10,31,3,8,2,2,True,1.0,1.8,4.0,True,True
 5159,6159,greedy_trap,7,7,1,3,2,2,True,1.0,1.1429,4.0,True,True
 5160,6160,geometric_setcover,13,15,1,4,3,3,True,1.0,1.1538,4.0,True,True
@@ -5184,7 +5184,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5182,6182,perfect_code_perturbed,9,19,4,5,2,2,True,1.0,1.3333,4.0,True,True
 5183,6183,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 5184,6184,cocktail_multipartite,9,26,5,7,2,2,True,1.0,1.7778,4.0,True,True
-5185,6185,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+5185,6185,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 5186,6186,random_dense,12,31,1,8,3,3,True,1.0,2.25,4.0,True,True
 5187,6187,greedy_trap,10,13,1,4,2,2,True,1.0,1.0,4.0,True,True
 5188,6188,geometric_setcover,15,18,1,5,3,3,True,1.0,1.2,4.0,True,True
@@ -5464,7 +5464,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5462,6462,perfect_code_perturbed,8,13,3,4,2,2,True,1.0,1.25,4.0,True,True
 5463,6463,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 5464,6464,cocktail_multipartite,11,40,7,8,2,2,True,1.0,1.6364,4.0,True,True
-5465,6465,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+5465,6465,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 5466,6466,random_dense,16,85,8,14,2,2,True,1.0,1.875,4.0,True,True
 5467,6467,greedy_trap,15,20,1,5,4,4,True,1.0,1.6,4.0,True,True
 5468,6468,geometric_setcover,13,15,1,4,3,3,True,1.0,1.1538,4.0,True,True
@@ -5605,7 +5605,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5603,6603,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 5604,6604,cocktail_multipartite,6,12,4,4,2,2,True,1.0,1.6667,4.0,True,True
 5605,6605,random_regular,8,16,4,4,2,2,True,1.0,1.25,4.0,True,True
-5606,6606,random_dense,14,29,1,7,3,3,True,1.0,1.7143,4.0,True,True
+5606,6606,random_dense,14,29,1,7,3,4,True,1.3333,1.7143,4.0,True,False
 5607,6607,greedy_trap,16,17,1,5,3,3,True,1.0,1.125,4.0,True,True
 5608,6608,geometric_setcover,13,15,1,4,3,3,True,1.0,1.1538,4.0,True,True
 5609,6609,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
@@ -5681,7 +5681,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5679,6679,perfect_code_perturbed,16,35,4,6,4,4,True,1.0,1.75,4.0,True,True
 5680,6680,circulant_efficient,14,56,8,8,2,2,True,1.0,1.2857,4.0,True,True
 5681,6681,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-5682,6682,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+5682,6682,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 5683,6683,random_dense,12,32,3,6,3,3,True,1.0,1.75,4.0,True,True
 5684,6684,greedy_trap,7,9,2,4,2,2,True,1.0,1.4286,4.0,True,True
 5685,6685,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -5758,7 +5758,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 5756,6756,perfect_code_perturbed,9,19,4,5,2,2,True,1.0,1.3333,4.0,True,True
 5757,6757,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 5758,6758,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-5759,6759,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+5759,6759,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 5760,6760,random_dense,10,25,2,7,2,2,True,1.0,1.6,4.0,True,True
 5761,6761,greedy_trap,16,18,1,4,4,4,True,1.0,1.25,4.0,True,True
 5762,6762,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6045,7 +6045,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6043,7043,perfect_code_perturbed,8,13,3,4,2,2,True,1.0,1.25,4.0,True,True
 6044,7044,circulant_efficient,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
 6045,7045,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-6046,7046,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+6046,7046,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 6047,7047,random_dense,8,15,3,5,2,2,True,1.0,1.5,4.0,True,True
 6048,7048,greedy_trap,15,20,2,5,4,4,True,1.0,1.6,4.0,True,True
 6049,7049,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -6164,14 +6164,14 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6162,7162,perfect_code_perturbed,11,24,4,6,3,3,True,1.0,1.9091,4.0,True,True
 6163,7163,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 6164,7164,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-6165,7165,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+6165,7165,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 6166,7166,random_dense,12,49,5,10,2,2,True,1.0,1.8333,4.0,True,True
 6167,7167,greedy_trap,9,10,1,4,2,2,True,1.0,1.1111,4.0,True,True
 6168,7168,geometric_setcover,15,18,1,5,5,5,True,1.0,2.0,4.0,True,True
 6169,7169,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 6170,7170,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 6171,7171,cocktail_multipartite,8,20,4,6,2,2,True,1.0,1.75,4.0,True,True
-6172,7172,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6172,7172,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6173,7173,random_dense,14,35,1,9,3,3,True,1.0,2.1429,4.0,True,True
 6174,7174,greedy_trap,16,19,1,4,4,4,True,1.0,1.25,4.0,True,True
 6175,7175,geometric_setcover,16,21,1,6,4,4,True,1.0,1.75,4.0,True,True
@@ -6297,7 +6297,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6295,7295,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 6296,7296,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 6297,7297,cocktail_multipartite,6,9,3,3,2,2,True,1.0,1.3333,4.0,True,True
-6298,7298,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+6298,7298,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 6299,7299,random_dense,12,40,4,9,2,2,True,1.0,1.6667,4.0,True,True
 6300,7300,greedy_trap,14,17,2,4,4,4,True,1.0,1.4286,4.0,True,True
 6301,7301,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6325,7 +6325,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6323,7323,perfect_code_perturbed,15,31,4,5,3,3,True,1.0,1.2,4.0,True,True
 6324,7324,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 6325,7325,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-6326,7326,random_regular,14,49,7,7,2,2,True,1.0,1.1429,4.0,True,True
+6326,7326,random_regular,14,49,7,7,2,3,True,1.5,1.1429,4.0,True,False
 6327,7327,random_dense,16,45,2,10,3,3,True,1.0,2.0625,4.0,True,True
 6328,7328,greedy_trap,15,16,1,4,4,4,True,1.0,1.3333,4.0,True,True
 6329,7329,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6353,7 +6353,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6351,7351,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 6352,7352,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 6353,7353,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-6354,7354,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6354,7354,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6355,7355,random_dense,14,45,1,9,3,3,True,1.0,2.1429,4.0,True,True
 6356,7356,greedy_trap,14,16,1,4,4,4,True,1.0,1.4286,4.0,True,True
 6357,7357,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6416,7 +6416,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6414,7414,perfect_code_perturbed,11,24,4,5,3,3,True,1.0,1.6364,4.0,True,True
 6415,7415,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 6416,7416,cocktail_multipartite,6,12,4,4,2,2,True,1.0,1.6667,4.0,True,True
-6417,7417,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+6417,7417,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 6418,7418,random_dense,8,17,2,6,2,2,True,1.0,1.75,4.0,True,True
 6419,7419,greedy_trap,13,14,1,3,4,4,True,1.0,1.2308,4.0,True,True
 6420,7420,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -6437,7 +6437,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6435,7435,perfect_code_perturbed,7,14,4,4,2,2,True,1.0,1.4286,4.0,True,True
 6436,7436,circulant_efficient,12,48,8,8,2,2,True,1.0,1.5,4.0,True,True
 6437,7437,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-6438,7438,random_regular,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
+6438,7438,random_regular,12,36,6,6,2,3,True,1.5,1.1667,4.0,True,False
 6439,7439,random_dense,10,27,3,8,2,2,True,1.0,1.8,4.0,True,True
 6440,7440,greedy_trap,9,14,2,5,2,2,True,1.0,1.3333,4.0,True,True
 6441,7441,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6542,7 +6542,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6540,7540,perfect_code_perturbed,11,23,4,5,3,3,True,1.0,1.6364,4.0,True,True
 6541,7541,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 6542,7542,cocktail_multipartite,10,37,7,8,2,2,True,1.0,1.8,4.0,True,True
-6543,7543,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6543,7543,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6544,7544,random_dense,8,15,2,6,2,2,True,1.0,1.75,4.0,True,True
 6545,7545,greedy_trap,16,18,1,4,4,4,True,1.0,1.25,4.0,True,True
 6546,7546,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -6752,7 +6752,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6750,7750,perfect_code_perturbed,16,34,4,5,4,4,True,1.0,1.5,4.0,True,True
 6751,7751,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 6752,7752,cocktail_multipartite,10,37,7,8,2,2,True,1.0,1.8,4.0,True,True
-6753,7753,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6753,7753,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6754,7754,random_dense,14,61,7,11,2,2,True,1.0,1.7143,4.0,True,True
 6755,7755,greedy_trap,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
 6756,7756,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -6864,7 +6864,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6862,7862,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 6863,7863,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 6864,7864,cocktail_multipartite,11,44,7,9,2,2,True,1.0,1.8182,4.0,True,True
-6865,7865,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6865,7865,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6866,7866,random_dense,8,18,1,6,2,2,True,1.0,1.75,4.0,True,True
 6867,7867,greedy_trap,7,9,1,4,2,2,True,1.0,1.4286,4.0,True,True
 6868,7868,geometric_setcover,10,10,1,3,4,4,True,1.0,1.6,4.0,True,True
@@ -6955,7 +6955,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 6953,7953,perfect_code_perturbed,16,34,4,5,4,4,True,1.0,1.5,4.0,True,True
 6954,7954,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 6955,7955,cocktail_multipartite,11,40,7,8,2,2,True,1.0,1.6364,4.0,True,True
-6956,7956,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+6956,7956,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 6957,7957,random_dense,12,37,4,9,2,2,True,1.0,1.6667,4.0,True,True
 6958,7958,greedy_trap,15,20,1,4,4,4,True,1.0,1.3333,4.0,True,True
 6959,7959,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -7102,7 +7102,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 7100,8100,perfect_code_perturbed,16,34,4,5,4,4,True,1.0,1.5,4.0,True,True
 7101,8101,circulant_efficient,14,56,8,8,2,2,True,1.0,1.2857,4.0,True,True
 7102,8102,cocktail_multipartite,10,36,6,8,2,2,True,1.0,1.8,4.0,True,True
-7103,8103,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+7103,8103,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 7104,8104,random_dense,12,32,2,8,2,2,True,1.0,1.5,4.0,True,True
 7105,8105,greedy_trap,8,12,2,4,2,2,True,1.0,1.25,4.0,True,True
 7106,8106,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -7214,7 +7214,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 7212,8212,perfect_code_perturbed,15,32,4,5,3,3,True,1.0,1.2,4.0,True,True
 7213,8213,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 7214,8214,cocktail_multipartite,6,8,2,4,2,2,True,1.0,1.6667,4.0,True,True
-7215,8215,random_regular,12,30,5,5,2,2,True,1.0,1.0,4.0,True,True
+7215,8215,random_regular,12,30,5,5,2,3,True,1.5,1.0,4.0,True,False
 7216,8216,random_dense,16,57,5,11,3,3,True,1.0,2.25,4.0,True,True
 7217,8217,greedy_trap,13,16,1,4,3,3,True,1.0,1.1538,4.0,True,True
 7218,8218,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -7480,7 +7480,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 7478,8478,perfect_code_perturbed,15,30,4,4,3,3,True,1.0,1.0,4.0,True,True
 7479,8479,circulant_efficient,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
 7480,8480,cocktail_multipartite,10,32,6,8,2,2,True,1.0,1.8,4.0,True,True
-7481,8481,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+7481,8481,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 7482,8482,random_dense,12,38,5,8,2,2,True,1.0,1.5,4.0,True,True
 7483,8483,greedy_trap,11,16,1,5,3,3,True,1.0,1.6364,4.0,True,True
 7484,8484,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -7662,7 +7662,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 7660,8660,perfect_code_perturbed,8,12,3,3,2,2,True,1.0,1.0,4.0,True,True
 7661,8661,circulant_efficient,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
 7662,8662,cocktail_multipartite,11,40,7,8,2,2,True,1.0,1.6364,4.0,True,True
-7663,8663,random_regular,14,49,7,7,2,2,True,1.0,1.1429,4.0,True,True
+7663,8663,random_regular,14,49,7,7,2,3,True,1.5,1.1429,4.0,True,False
 7664,8664,random_dense,12,40,3,10,2,2,True,1.0,1.8333,4.0,True,True
 7665,8665,greedy_trap,13,19,1,5,3,3,True,1.0,1.3846,4.0,True,True
 7666,8666,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -7900,7 +7900,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 7898,8898,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 7899,8899,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 7900,8900,cocktail_multipartite,10,40,8,8,2,2,True,1.0,1.8,4.0,True,True
-7901,8901,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+7901,8901,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 7902,8902,random_dense,12,37,4,9,2,2,True,1.0,1.6667,4.0,True,True
 7903,8903,greedy_trap,16,17,1,4,4,4,True,1.0,1.25,4.0,True,True
 7904,8904,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -8103,7 +8103,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8101,9101,perfect_code_perturbed,7,14,4,4,2,2,True,1.0,1.4286,4.0,True,True
 8102,9102,circulant_efficient,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
 8103,9103,cocktail_multipartite,5,6,2,3,2,2,True,1.0,1.6,4.0,True,True
-8104,9104,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+8104,9104,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 8105,9105,random_dense,10,17,2,4,3,3,True,1.0,1.5,4.0,True,True
 8106,9106,greedy_trap,16,25,1,6,4,4,True,1.0,1.75,4.0,True,True
 8107,9107,geometric_setcover,10,10,1,3,3,3,True,1.0,1.2,4.0,True,True
@@ -8187,7 +8187,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8185,9185,perfect_code_perturbed,9,19,4,5,2,2,True,1.0,1.3333,4.0,True,True
 8186,9186,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 8187,9187,cocktail_multipartite,8,20,4,6,2,2,True,1.0,1.75,4.0,True,True
-8188,9188,random_regular,16,24,3,3,4,4,True,1.0,1.0,4.0,True,True
+8188,9188,random_regular,16,24,3,3,4,5,True,1.25,1.0,4.0,True,False
 8189,9189,random_dense,8,18,2,6,2,2,True,1.0,1.75,4.0,True,True
 8190,9190,greedy_trap,7,7,1,3,2,2,True,1.0,1.1429,4.0,True,True
 8191,9191,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -8425,7 +8425,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8423,9423,perfect_code_perturbed,8,13,3,4,2,2,True,1.0,1.25,4.0,True,True
 8424,9424,circulant_efficient,14,56,8,8,2,2,True,1.0,1.2857,4.0,True,True
 8425,9425,cocktail_multipartite,10,40,8,8,2,2,True,1.0,1.8,4.0,True,True
-8426,9426,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+8426,9426,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 8427,9427,random_dense,12,42,4,9,2,2,True,1.0,1.6667,4.0,True,True
 8428,9428,greedy_trap,10,14,1,4,3,3,True,1.0,1.5,4.0,True,True
 8429,9429,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -8530,7 +8530,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8528,9528,perfect_code_perturbed,8,14,3,4,2,2,True,1.0,1.25,4.0,True,True
 8529,9529,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 8530,9530,cocktail_multipartite,10,33,6,7,2,2,True,1.0,1.6,4.0,True,True
-8531,9531,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+8531,9531,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 8532,9532,random_dense,14,48,3,10,2,2,True,1.0,1.5714,4.0,True,True
 8533,9533,greedy_trap,14,23,1,5,3,3,True,1.0,1.2857,4.0,True,True
 8534,9534,geometric_setcover,10,10,1,3,4,4,True,1.0,1.6,4.0,True,True
@@ -8558,7 +8558,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8556,9556,perfect_code_perturbed,16,33,4,5,4,4,True,1.0,1.5,4.0,True,True
 8557,9557,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 8558,9558,cocktail_multipartite,11,40,7,8,2,2,True,1.0,1.6364,4.0,True,True
-8559,9559,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+8559,9559,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 8560,9560,random_dense,14,53,6,11,2,2,True,1.0,1.7143,4.0,True,True
 8561,9561,greedy_trap,8,10,1,3,2,2,True,1.0,1.0,4.0,True,True
 8562,9562,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -8782,7 +8782,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 8780,9780,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 8781,9781,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 8782,9782,cocktail_multipartite,12,60,10,10,2,2,True,1.0,1.8333,4.0,True,True
-8783,9783,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+8783,9783,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 8784,9784,random_dense,8,9,1,4,2,2,True,1.0,1.25,4.0,True,True
 8785,9785,greedy_trap,12,15,1,4,3,3,True,1.0,1.25,4.0,True,True
 8786,9786,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -9020,7 +9020,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9018,10018,perfect_code_perturbed,9,18,4,4,2,2,True,1.0,1.1111,4.0,True,True
 9019,10019,circulant_efficient,16,80,10,10,2,2,True,1.0,1.375,4.0,True,True
 9020,10020,cocktail_multipartite,7,12,3,4,2,2,True,1.0,1.4286,4.0,True,True
-9021,10021,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+9021,10021,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 9022,10022,random_dense,14,62,5,12,2,2,True,1.0,1.8571,4.0,True,True
 9023,10023,greedy_trap,16,21,1,5,4,4,True,1.0,1.5,4.0,True,True
 9024,10024,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -9223,7 +9223,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9221,10221,perfect_code_perturbed,8,13,3,4,2,2,True,1.0,1.25,4.0,True,True
 9222,10222,circulant_efficient,14,42,6,6,2,2,True,1.0,1.0,4.0,True,True
 9223,10223,cocktail_multipartite,7,16,4,5,2,2,True,1.0,1.7143,4.0,True,True
-9224,10224,random_regular,12,18,3,3,3,3,True,1.0,1.0,4.0,True,True
+9224,10224,random_regular,12,18,3,3,3,4,True,1.3333,1.0,4.0,True,False
 9225,10225,random_dense,8,14,1,5,2,2,True,1.0,1.5,4.0,True,True
 9226,10226,greedy_trap,16,20,1,4,4,4,True,1.0,1.25,4.0,True,True
 9227,10227,geometric_setcover,10,10,1,3,4,4,True,1.0,1.6,4.0,True,True
@@ -9356,7 +9356,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9354,10354,perfect_code_perturbed,15,31,4,5,3,3,True,1.0,1.2,4.0,True,True
 9355,10355,circulant_efficient,16,48,6,6,3,3,True,1.0,1.3125,4.0,True,True
 9356,10356,cocktail_multipartite,14,84,12,12,2,2,True,1.0,1.8571,4.0,True,True
-9357,10357,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+9357,10357,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 9358,10358,random_dense,8,16,2,5,2,2,True,1.0,1.5,4.0,True,True
 9359,10359,greedy_trap,16,17,1,4,4,4,True,1.0,1.25,4.0,True,True
 9360,10360,geometric_setcover,15,18,1,5,4,4,True,1.0,1.6,4.0,True,True
@@ -9426,7 +9426,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9424,10424,perfect_code_perturbed,15,31,4,5,3,3,True,1.0,1.2,4.0,True,True
 9425,10425,circulant_efficient,10,20,4,4,2,2,True,1.0,1.0,4.0,True,True
 9426,10426,cocktail_multipartite,13,62,9,11,2,2,True,1.0,1.8462,4.0,True,True
-9427,10427,random_regular,16,64,8,8,2,2,True,1.0,1.125,4.0,True,True
+9427,10427,random_regular,16,64,8,8,2,3,True,1.5,1.125,4.0,True,False
 9428,10428,random_dense,14,52,6,8,2,2,True,1.0,1.2857,4.0,True,True
 9429,10429,greedy_trap,13,20,1,5,3,3,True,1.0,1.3846,4.0,True,True
 9430,10430,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -9447,7 +9447,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9445,10445,perfect_code_perturbed,8,14,3,4,2,2,True,1.0,1.25,4.0,True,True
 9446,10446,circulant_efficient,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 9447,10447,cocktail_multipartite,5,6,2,3,2,2,True,1.0,1.6,4.0,True,True
-9448,10448,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+9448,10448,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 9449,10449,random_dense,10,19,2,6,2,2,True,1.0,1.4,4.0,True,True
 9450,10450,greedy_trap,10,14,2,5,3,3,True,1.0,1.8,4.0,True,True
 9451,10451,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -9643,7 +9643,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9641,10641,perfect_code_perturbed,9,18,4,4,2,2,True,1.0,1.1111,4.0,True,True
 9642,10642,circulant_efficient,12,24,4,4,3,3,True,1.0,1.25,4.0,True,True
 9643,10643,cocktail_multipartite,8,24,6,6,2,2,True,1.0,1.75,4.0,True,True
-9644,10644,random_regular,14,28,4,4,3,3,True,1.0,1.0714,4.0,True,True
+9644,10644,random_regular,14,28,4,4,3,4,True,1.3333,1.0714,4.0,True,False
 9645,10645,random_dense,14,32,2,7,3,3,True,1.0,1.7143,4.0,True,True
 9646,10646,greedy_trap,16,25,2,5,4,4,True,1.0,1.5,4.0,True,True
 9647,10647,geometric_setcover,13,15,1,4,4,4,True,1.0,1.5385,4.0,True,True
@@ -9657,7 +9657,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9655,10655,perfect_code_perturbed,16,32,4,4,4,4,True,1.0,1.25,4.0,True,True
 9656,10656,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 9657,10657,cocktail_multipartite,10,40,8,8,2,2,True,1.0,1.8,4.0,True,True
-9658,10658,random_regular,16,40,5,5,3,3,True,1.0,1.125,4.0,True,True
+9658,10658,random_regular,16,40,5,5,3,4,True,1.3333,1.125,4.0,True,False
 9659,10659,random_dense,16,70,6,10,2,2,True,1.0,1.375,4.0,True,True
 9660,10660,greedy_trap,16,21,1,4,4,4,True,1.0,1.25,4.0,True,True
 9661,10661,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True
@@ -9867,7 +9867,7 @@ index,seed,family,n,m,delta,Delta,gamma,furones_size,furones_valid,ratio,tau,rho
 9865,10865,perfect_code_perturbed,13,28,4,5,3,3,True,1.0,1.3846,4.0,True,True
 9866,10866,circulant_efficient,10,30,6,6,2,2,True,1.0,1.4,4.0,True,True
 9867,10867,cocktail_multipartite,9,26,5,7,2,2,True,1.0,1.7778,4.0,True,True
-9868,10868,random_regular,12,36,6,6,2,2,True,1.0,1.1667,4.0,True,True
+9868,10868,random_regular,12,36,6,6,2,3,True,1.5,1.1667,4.0,True,False
 9869,10869,random_dense,14,45,3,9,3,3,True,1.0,2.1429,4.0,True,True
 9870,10870,greedy_trap,14,17,1,5,4,4,True,1.0,1.7143,4.0,True,True
 9871,10871,geometric_setcover,16,21,1,6,3,3,True,1.0,1.3125,4.0,True,True

@@ -8,6 +8,10 @@ Runs every Furones CAR experiment in sequence.
     run_high_degree_experiment.py   CAR-003
     run_adversarial_experiment.py   CAR-004
     run_strategy_winners.py         strategy winners
+    car_almost_tree.py              almost-tree graphs: quality against the optimum
+    car_almost_tree_time.py         running time of strategy c0 on almost-tree graphs
+    car_sqrt.py                     feedback vertex set of floor(sqrt(n)) vertices: quality
+    car_sqrt_time.py                running time of strategy c0 with floor(sqrt(n)) modulator vertices
 
 The repository's own ``furones/`` package is put first on ``PYTHONPATH`` for every script, so the
 experiments run the same whether or not Furones is installed.
@@ -38,6 +42,10 @@ SCRIPTS = [
     "run_high_degree_experiment.py",
     "run_adversarial_experiment.py",
     "run_strategy_winners.py",
+    "car_almost_tree.py",
+    "car_almost_tree_time.py",
+    "car_sqrt.py",
+    "car_sqrt_time.py",
 ]
 
 

@@ -1,8 +1,9 @@
 """Bounded Furones portfolio for embedding in polynomial-time search pipelines.
 
-Only explicit polynomial sweeps, fixed-seed completion, tree DP, bounded
-weighted search and fixed-epsilon auxiliary layering are called. Legacy
-Baker component subset enumeration and arbitrary-width bag DP are excluded.
+Explicit polynomial sweeps, fixed-seed completion, tree DP, bounded weighted
+search, fixed-epsilon auxiliary layering and Baker's PTAS on the planar
+kernel, with the fixed parameter ``BAKER_EPSILON`` (no strip subset
+enumeration), are called.
 """
 import networkx as nx
 
@@ -16,9 +17,9 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
     if not isinstance(lower_bound,int) or lower_bound<0:
         raise ValueError('lower_bound must be a nonnegative integer')
     details={} if info is None else info
-    details.update(mode='polynomial',candidate_sizes=[],baker_subset_search=False,unbounded_bag_dp=False)
+    details.update(mode='polynomial',candidate_sizes=[],baker_subset_search=False,unbounded_bag_dp=False,baker_epsilon=1.0)
     from .weighted_twins import compress,expand
-    from .almost_tree import c0_dominating_set
+    from .almost_tree import c0_dominating_set, resolve_modulator
     original=graph
     g=graph.copy();g.remove_edges_from(list(nx.selfloop_edges(g)))
     original_x=None if modulator is None else set(modulator)
@@ -48,7 +49,8 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
         return expand(best,lifts)
     if not g:return done()
     c0_info={}
-    record('c0',c0_dominating_set(g,modulator=structural_x,info=c0_info))
+    modulus=resolve_modulator(g,structural_x)
+    record('c0',c0_dominating_set(g,modulator=modulus,info=c0_info))
     details['c0']=c0_info
     if c0_info['exact'] or len(best)<=lower_bound:return done()
     record('reverse_delete_input',base.reverse_delete_dominating_set(g,'input'))
@@ -63,6 +65,7 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
         ('reverse_delete_high',lambda:base.reverse_delete_dominating_set(g,'high_degree')),
         ('reverse_delete_low',lambda:base.reverse_delete_dominating_set(g,'low_degree')),
         ('spanning_forest_dp',lambda:base.spanning_tree_dominating_set(g)),
+        ('baker_tscc',lambda:base.lifted_tscc_baker_dominating_set(g)),
         ('bipartite_double_cover',lambda:base.max_cut_bipartite(g)),
         ('four_seeds',lambda:base.seed_and_complete_dominating_set(g,seed_limit=4)),
     ]
@@ -71,6 +74,10 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
     for name,build in generators:
         if len(best)<=lower_bound:return done()
         record(name,build())
+    if len(best)>lower_bound:
+        guided_info={}
+        record('c0_guided',c0_dominating_set(g,modulator=modulus,seeds=list(pool),info=guided_info))
+        details['c0_guided']=guided_info
     if improve and len(best)>lower_bound:
         order=list(g);index={v:i for i,v in enumerate(order)}
         adj=[[index[u] for u in g[v]] for v in order]
