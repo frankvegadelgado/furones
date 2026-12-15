@@ -1,7 +1,7 @@
 # Furones: Approximate Dominating Set Solver https://pypi.org/project/furones
 # Author: Frank Vega
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "__version__",
@@ -12,6 +12,7 @@ __all__ = [
     "improve",
     "algorithm", "almost_tree",
     "polynomial",
+    "steps",
     "parser",
     "applogger",
     "test",

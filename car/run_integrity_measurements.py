@@ -1,4 +1,4 @@
-"""Generate Furones v0.4.0 CAR-style exact benchmark measurements.
+"""Generate Furones v0.4.1 CAR-style exact benchmark measurements.
 
 This script imports Furones (the installed package, or a local source checkout
 via FURONES_ROOT if pip install was not run), builds a deterministic
@@ -598,7 +598,7 @@ def run_measurements() -> tuple[
         "tooling": "Reproducible measurement script executed against the installed Furones package (pip install furones).",
         "furones_root": os.path.dirname(os.path.dirname(os.path.abspath(baker_algo.__file__))),
         "furones_version_imported": FURONES_VERSION,
-        "benchmark_name": "furones_v0_3_8_car_1000_exact_small_graphs",
+        "benchmark_name": "furones_v0_4_1_car_1000_exact_small_graphs",
         "benchmark_seed": BENCHMARK_SEED,
         "benchmark_scope": "Deterministic 1000-instance benchmark of small graphs with exact optima found by exhaustive search; finite evidence only, not a universal approximation proof.",
         "instances": total_cases,
@@ -702,14 +702,14 @@ def write_report(
         }
         for row in family_rows
     ]
-    report = f"""# Furones v0.4.0 Integrity Report
+    report = f"""# Furones v0.4.1 Integrity Report
 
 Generated: {metadata["generated_at_utc"]}
 
 This is a human-readable Integrity Report prepared for Gauge Freedom Journal's
 AI-assistance/CAR expectation. It documents the exact-optimum measurement run
 against the installed Furones package; reproduce it with `pip install furones`
-(v0.4.0) followed by this script.
+(v0.4.1) followed by this script.
 
 CAR-001 and CAR-002 below are produced by this script; CAR-003 and CAR-004 are
 companion studies produced by `run_high_degree_experiment.py` and
@@ -808,7 +808,7 @@ percentages need not sum to 100.
 
 All four CAR studies are reproduced against the public Furones release:
 
-    pip install furones        # v0.4.0 or later
+    pip install furones        # v0.4.1 or later
     python run_integrity_measurements.py
     python run_high_degree_experiment.py
     python run_adversarial_experiment.py
@@ -820,7 +820,7 @@ responsible for any manuscript claims.
 
 ## Files
 
-- `CAR.furones-v0.4.0.json`
+- `CAR.furones-v0.4.1.json`
 - `CAR-001-ratio-constant.json`
 - `CAR-002-strategy-ablation.json`
 - `CAR-003-high-degree.json`
@@ -869,18 +869,18 @@ def write_manifest(metadata: dict[str, Any]) -> None:
         )
     manifest = {
         "id": f"car:{sha256_file(OUT_DIR / 'CAR-001-ratio-constant.json')}",
-        "run_id": "furones-v0.4.0-car-2026-11-07-1000-exact",
+        "run_id": "furones-v0.4.1-car-2026-11-07-1000-exact",
         "created_at": metadata["generated_at_utc"],
         "run": {
             "kind": "measurement",
-            "name": "Furones v0.4.0 1000-instance exact small-graph CAR benchmark",
+            "name": "Furones v0.4.1 1000-instance exact small-graph CAR benchmark",
             "model": "scripted exact measurement against pip-installed furones",
             "version": f"furones-{metadata['furones_version_imported']}",
             "seed": metadata["benchmark_seed"],
             "steps": [
                 {
                     "id": "step-1",
-                    "run_id": "furones-v0.4.0-car-2026-11-07-1000-exact",
+                    "run_id": "furones-v0.4.1-car-2026-11-07-1000-exact",
                     "order_index": 1,
                     "checkpoint_type": "scripted-exact-measurement",
                     "model": "scripted exact measurement against pip-installed furones",
@@ -903,7 +903,7 @@ def write_manifest(metadata: dict[str, Any]) -> None:
         },
         "budgets": {"usd": None, "tokens": None, "nature_cost": None},
         "provenance": provenance,
-        "checkpoints": ["ckpt:furones-v0.4.0-car-2026-11-07-1000-exact:step-1"],
+        "checkpoints": ["ckpt:furones-v0.4.1-car-2026-11-07-1000-exact:step-1"],
         "sgrade": {
             "score": None,
             "components": {
@@ -917,7 +917,7 @@ def write_manifest(metadata: dict[str, Any]) -> None:
         "signer_public_key": None,
         "signatures": [],
     }
-    (OUT_DIR / "CAR.furones-v0.4.0.json").write_text(
+    (OUT_DIR / "CAR.furones-v0.4.1.json").write_text(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )

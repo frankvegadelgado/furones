@@ -172,22 +172,32 @@ class _Context:
 
 
 def _solve_choice(ctx, I):
-    """``S_I = I + D_I + P_I`` for the vertex indices ``I`` of ``X``; ``O(n + m)``."""
+    """``(S_I, steps)`` for the vertex indices ``I`` of ``X``, with ``S_I = I + D_I + P_I``;
+    ``O(n + m)``.
+
+    ``steps`` counts the vertices visited and the adjacency entries read, pass by pass, as
+    ``pyChoiceSteps`` of ``Vega.PySteps`` does: at most ``4 n + 8 m`` for ``n`` vertices and ``m``
+    edges."""
     n, adj, cost, parent, order, in_x = ctx.n, ctx.adj, ctx.cost, ctx.parent, ctx.order, ctx.in_x
+    steps = 0
     near = [False] * n
     for x in I:
+        steps += 1 + len(adj[x])
         near[x] = True
         for y in adj[x]:
             near[y] = True
     gain = [0] * n
     total = 0
     for x in ctx.X:
+        steps += 1
         if not near[x]:
+            steps += len(adj[x])
             for v in adj[x]:
                 if not in_x[v]:
                     gain[v] += cost[x]
                     total += cost[x]
     scale = total + 1
+    steps += 2 * len(order)
     sum012 = [0] * n
     sum01 = [0] * n
     sum1 = [0] * n
@@ -239,19 +249,23 @@ def _solve_choice(ctx, I):
     chosen = set(I)
     dominated = [False] * n
     for x in I:
+        steps += 1 + len(adj[x])
         dominated[x] = True
         for y in adj[x]:
             dominated[y] = True
+    steps += len(order)
     for v in order:
         if state[v] == 0:
+            steps += len(adj[v])
             chosen.add(v)
             dominated[v] = True
             for y in adj[v]:
                 dominated[y] = True
+    steps += len(ctx.X)
     for x in ctx.X:
         if not dominated[x]:
             chosen.add(x)
-    return chosen
+    return chosen, steps
 
 
 def _choices(ctx, seeds):
@@ -291,7 +305,9 @@ def c0_dominating_set(graph, modulator=None, weights=None, info=None, seeds=None
     choices); it is a minimum-cost dominating set when ``graph`` is a forest.
 
     ``info`` receives ``modulator_size``, ``trials``, ``exact`` (``graph`` is a forest), ``cost``,
-    ``size`` and ``choice`` (the label of the choice that gave the result)."""
+    ``size``, ``choice`` (the label of the choice that gave the result), ``steps`` (vertices
+    visited and adjacency entries read by the ``trials`` computations) and ``step_bound`` (the
+    bound ``trials * (4 n + 8 m)`` of ``Vega.PySteps.pyChoiceSteps_le``)."""
     details = {} if info is None else info
     if graph.is_directed() or graph.is_multigraph():
         raise ValueError('expected simple undirected graph')
@@ -302,16 +318,19 @@ def c0_dominating_set(graph, modulator=None, weights=None, info=None, seeds=None
     cost = integer_weights(g, weights)
     X = resolve_modulator(g, modulator)
     if not g:
-        details.update(modulator_size=0, trials=0, exact=True, cost=0, size=0, choice=None)
+        details.update(modulator_size=0, trials=0, exact=True, cost=0, size=0, choice=None,
+                       steps=0, step_bound=0)
         return set()
     ctx = _Context(g, X, cost)
     best = None
     best_cost = None
     best_label = None
     trials = 0
+    steps = 0
     for label, I in _choices(ctx, [set(s) for s in seeds] if seeds else None):
-        found = _solve_choice(ctx, I)
+        found, used = _solve_choice(ctx, I)
         trials += 1
+        steps += used
         value = sum(ctx.cost[v] for v in found)
         if best is None or value < best_cost:
             best, best_cost, best_label = found, value, label
@@ -319,5 +338,90 @@ def c0_dominating_set(graph, modulator=None, weights=None, info=None, seeds=None
     if not nx.is_dominating_set(g, result):
         raise RuntimeError('c0 reconstruction is not dominating')
     details.update(modulator_size=len(X), trials=trials, exact=not X, cost=best_cost,
-                   size=len(result), choice=best_label)
+                   size=len(result), choice=best_label, steps=steps,
+                   step_bound=trials * (4 * g.number_of_nodes() + 8 * g.number_of_edges()))
     return result
+
+
+def padded_graph(graph, n):
+    """The padded graph of the paper (``padGraph`` of ``Vega.PadGraph``) on ``n`` vertices.
+
+    ``graph`` has ``m < n`` vertices; they are relabelled ``0 .. m-1`` in iteration order and keep
+    their edges. The vertex ``m`` is the centre, adjacent to each of ``m+1 .. n-1``, which have no
+    other edge. Returns ``(padded, modulator, centre)``: ``modulator`` is the list ``0 .. m-1``,
+    a feedback vertex set of ``padded``, and ``centre`` is ``m``. For ``n >= m + 2`` a minimum
+    dominating set of ``padded`` is the centre plus a smallest subset of the modulator that
+    dominates the modulator."""
+    names = list(graph)
+    m = len(names)
+    if n < m + 1:
+        raise ValueError('n must exceed the number of vertices')
+    index = {v: i for i, v in enumerate(names)}
+    padded = nx.Graph()
+    padded.add_nodes_from(range(n))
+    padded.add_edges_from((index[u], index[v]) for u, v in graph.edges() if u != v)
+    padded.add_edges_from((m, v) for v in range(m + 1, n))
+    return padded, list(range(m)), m
+
+
+def true_twin_quotient(graph, weights=None):
+    """The quotient of ``graph`` by true twins (equal closed neighbourhoods), one representative
+    per class (``Vega.Twins``): returns ``(quotient, lifts)``. A dominating set of the quotient,
+    expanded with ``weighted_twins.expand(chosen, lifts)``, dominates ``graph`` with the same
+    number of vertices; a minimum one stays minimum, and a feedback vertex set of ``graph``
+    gives one of the quotient of at most the same size."""
+    from .weighted_twins import compress
+    quotient, _, lifts, _ = compress(graph, weights, kind='true')
+    return quotient, lifts
+
+
+def elimination_order(graph, modulator=None):
+    """An elimination ordering of ``graph`` of width at most ``|X| + 1`` for a feedback vertex set
+    ``X`` (``Vega.Treewidth``, ``treewidth_of_forestOutside``), so the treewidth is at most
+    ``|X| + 1``. The vertices outside ``X`` with at most one neighbour outside ``X`` come first,
+    then those of ``X``. Returns ``(order, width)``, where ``width`` is the largest number of
+    neighbours of a vertex when it is eliminated, the neighbours being made pairwise adjacent."""
+    X = set(resolve_modulator(graph, modulator))
+    work = {v: set(graph[v]) - {v} for v in graph}
+    outside = {v for v in work if v not in X}
+    order = []
+    width = 0
+    ready = [v for v in outside if sum(1 for u in work[v] if u in outside) <= 1]
+    while outside:
+        v = None
+        while ready:
+            c = ready.pop()
+            if c in outside and sum(1 for u in work[c] if u in outside) <= 1:
+                v = c
+                break
+        if v is None:
+            raise ValueError('modulator must leave a forest')
+        nbrs = work[v]
+        width = max(width, len(nbrs))
+        for a in nbrs:
+            work[a].discard(v)
+            work[a] |= nbrs - {a}
+        order.append(v)
+        outside.discard(v)
+        del work[v]
+        ready.extend(a for a in nbrs if a in outside)
+    rest = list(X)
+    for v in rest:
+        nbrs = work[v]
+        width = max(width, len(nbrs))
+        for a in nbrs:
+            work[a].discard(v)
+            work[a] |= nbrs - {a}
+        order.append(v)
+        del work[v]
+    return order, width
+
+
+def exposed_vertices(graph, modulator, J):
+    """The vertices of the modulator outside ``J`` with no neighbour in ``J`` (``exposed`` of
+    ``Vega.Refined``). The output of ``c0`` has at most ``|C| + |exposed(C & X)|`` vertices for
+    every seed ``C`` among the choices (``c0_guidedFamily_exposed``), and exactly the optimum when
+    a seed is a minimum dominating set with no exposed vertex (``c0_guidedFamily_exact``)."""
+    J = set(J)
+    return [x for x in dict.fromkeys(modulator)
+            if x not in J and not any(y in J for y in graph[x])]

@@ -8,7 +8,7 @@ enumeration), are called.
 import networkx as nx
 
 
-def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, info=None, modulator=None, compress_twins=True):
+def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, info=None, modulator=None, compress_twins=True, count_steps=False):
     from . import algorithm as base
     from . import improve as refiners
     from .weighted_search import weighted_swap_search
@@ -33,6 +33,19 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
     details['true_twin_compression']=dict(original_vertices=len(g),quotient_vertices=len(q),
                                          original_edges=g.number_of_edges(),quotient_edges=q.number_of_edges())
     g=q
+    if count_steps:
+        from . import steps as stepcount
+        base_steps=stepcount.steps_now()
+        g=stepcount.metered(q)
+        details['steps']=dict(vertices=len(g),edges=g.number_of_edges(),by_strategy={},total=0)
+        taken=[stepcount.steps_now()]
+        def charge(name):
+            now=stepcount.steps_now()
+            details['steps']['by_strategy'][name]=now-taken[0]
+            taken[0]=now
+            details['steps']['total']=now-base_steps
+    else:
+        def charge(name):pass
     nodes=set(g);pool=[];best=set(nodes)
     def record(name,raw):
         nonlocal best
@@ -50,10 +63,10 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
     if not g:return done()
     c0_info={}
     modulus=resolve_modulator(g,structural_x)
-    record('c0',c0_dominating_set(g,modulator=modulus,info=c0_info))
+    record('c0',c0_dominating_set(g,modulator=modulus,info=c0_info));charge('c0')
     details['c0']=c0_info
     if c0_info['exact'] or len(best)<=lower_bound:return done()
-    record('reverse_delete_input',base.reverse_delete_dominating_set(g,'input'))
+    record('reverse_delete_input',base.reverse_delete_dominating_set(g,'input'));charge('reverse_delete_input')
     generators=[
         ('max_coverage',lambda:base.greedy_max_coverage_dominating_set(g)),
         ('closed_degree',lambda:base.greedy_closed_degree_dominating_set(g)),
@@ -73,10 +86,10 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
         generators.append(('auxiliary_fixed_layers',lambda:base.salvador_planar_bipartite_baker_candidate(g,eps=1.0)))
     for name,build in generators:
         if len(best)<=lower_bound:return done()
-        record(name,build())
+        record(name,build());charge(name)
     if len(best)>lower_bound:
         guided_info={}
-        record('c0_guided',c0_dominating_set(g,modulator=modulus,seeds=list(pool),info=guided_info))
+        record('c0_guided',c0_dominating_set(g,modulator=modulus,seeds=list(pool),info=guided_info));charge('c0_guided')
         details['c0_guided']=guided_info
     if improve and len(best)>lower_bound:
         order=list(g);index={v:i for i,v in enumerate(order)}
@@ -84,11 +97,11 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
         indexed=[{index[v] for v in c} for c in pool]
         if indexed:
             voted=refiners.union_reprune(adj,indexed)
-            record('union_reprune',{order[i] for i in voted})
+            record('union_reprune',{order[i] for i in voted});charge('union_reprune')
         for seed in (20261215,20261216):
             if len(best)<=lower_bound:break
             flags=[v in best for v in order]
             chosen=weighted_swap_search(adj,flags,budget=8.0,seed=seed,floor=0,target=lower_bound)
-            record('bounded_swap_'+str(seed),{v for v,yes in zip(order,chosen) if yes})
+            record('bounded_swap_'+str(seed),{v for v,yes in zip(order,chosen) if yes});charge('bounded_swap_'+str(seed))
     if not pool:record('all_vertices',nodes)
     return done()

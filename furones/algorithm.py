@@ -1055,7 +1055,7 @@ def find_dominating_set_approximation(graph):
 
 def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidates=None,
                         *, polynomial=True, lower_bound=None, info=None, modulator=None,
-                        compress_twins=True):
+                        compress_twins=True, count_steps=False):
     """Uniform Furones entry point: an approximate minimum dominating set of ``graph``.
 
     Every call runs the same pipeline (:mod:`furones.polynomial`). The strategy ``c0`` of
@@ -1084,7 +1084,9 @@ def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidate
             same for the guided run.
         consistency: raise ``ApproximationNotCertifiedError`` unless the result is certified (the
             graph is a forest).
-        improve, candidates, compress_twins: as in :mod:`furones.polynomial`.
+        improve, candidates, compress_twins, count_steps: as in :mod:`furones.polynomial`;
+            ``count_steps=True`` runs the strategies on a metered copy of the graph and stores in
+            ``info['steps']`` the adjacency accesses of each strategy (:mod:`furones.steps`).
         polynomial: kept for compatibility; only ``True`` is accepted.
     """
     if lower_bound is None:
@@ -1095,7 +1097,8 @@ def find_dominating_set(graph, eps=1, consistency=False, improve=True, candidate
         raise ValueError("the non-polynomial implementation was removed; every call runs the same pipeline")
     from .polynomial import find_dominating_set as bounded
     result = bounded(graph, lower_bound=lower_bound, improve=improve,
-                     candidates=candidates, info=info,modulator=modulator,compress_twins=compress_twins)
+                     candidates=candidates, info=info,modulator=modulator,compress_twins=compress_twins,
+                     count_steps=count_steps)
     if consistency and len(result)>2:
         if nx.is_forest(graph):
             result = tree_minimum_dominating_set(graph)

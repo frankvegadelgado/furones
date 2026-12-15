@@ -11,13 +11,13 @@ dominating set by an integer program when the graph is small enough and checks:
 * the Furones output has at most as many vertices as c0 and as the guided run of c0.
 
 The script only reads the code of this repository (the folder ``furones``); the package need not be
-installed, and it stops unless that code is version 0.4.0. Usage:
+installed, and it stops unless that code is version 0.4.1. Usage:
 ``python car/car_almost_tree.py [--quick]``.
 """
 import argparse
+import time
 import collections
 import sys
-import time
 
 from almost_tree_graphs import (FAMILIES, __version__, almost_tree, check_version, optimum, run_c0,
                                 run_furones, write_csv)
@@ -40,26 +40,22 @@ def main():
         args.sizes, args.ks, args.seeds = [100, 300], [0, 2, 8, 32], 1
 
     check_version()
-    print(f"furones {__version__}: almost-tree graphs", flush=True)
-    total = sum(1 for _ in FAMILIES for n in args.sizes for k in args.ks if k < n) * args.seeds
-    done, started = 0, time.perf_counter()
+    print(f"furones {__version__}: almost-tree graphs")
     rows, failures = [], []
+    total = sum(1 for _ in FAMILIES for n in args.sizes for k in args.ks if k < n)
+    start, done = time.perf_counter(), 0
     for family in FAMILIES:
         for n in args.sizes:
             for k in args.ks:
                 if k >= n:
                     continue
+                failed_before = len(failures)
                 for seed in range(args.seeds):
-                    done += 1
-                    print(f"[{done}/{total}] {family} n={n} k={k} seed={seed}: "
-                          f"{time.perf_counter() - started:.0f}s elapsed", flush=True)
                     G, X = almost_tree(family, n, k, seed)
                     gamma = optimum(G, args.time_limit) if n <= args.ilp_max_n else None
                     c0_set, c0_info = run_c0(G, X)
                     planted_set, planted_info = run_furones(G, X)
                     own_set, own_info = run_furones(G, None)
-                    print(f"    gamma={gamma} c0={len(c0_set)} furones={len(planted_set)} "
-                          f"own={len(own_set)}", flush=True)
                     guided = planted_info.get("c0_guided", {})
                     label = f"{family} n={n} k={k} seed={seed}"
                     for name, found in (("c0", c0_set), ("furones", planted_set),
@@ -89,8 +85,11 @@ def main():
                         "own_size": len(own_set),
                         "own_seconds": round(own_info["seconds"], 6),
                     })
+                done += 1
+                print(f"[{done}/{total}] {family:7} n={n:<6} k={k:<3} "
+                      f"{'ok' if len(failures) == failed_before else 'CHECK FAILED'} "
+                      f"({time.perf_counter() - start:.1f} s)", flush=True)
     write_csv(args.csv, rows)
-    print("", flush=True)
 
     groups = collections.defaultdict(list)
     for row in rows:

@@ -16,7 +16,7 @@ The script runs strategy c0 alone and Furones, both with the modulator ``X``, an
 * on the padded graphs ``|c0| = m + 1``.
 
 The script only reads the code of this repository (the folder ``furones``); the package need not be
-installed, and it stops unless that code is version 0.4.0. Usage: ``python car/car_sqrt.py [--quick]``.
+installed, and it stops unless that code is version 0.4.1. Usage: ``python car/car_sqrt.py [--quick]``.
 """
 import argparse
 import collections

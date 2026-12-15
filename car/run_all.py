@@ -12,6 +12,8 @@ Runs every Furones CAR experiment in sequence.
     car_almost_tree_time.py         running time of strategy c0 on almost-tree graphs
     car_sqrt.py                     feedback vertex set of floor(sqrt(n)) vertices: quality
     car_sqrt_time.py                running time of strategy c0 with floor(sqrt(n)) modulator vertices
+    car_steps.py                    steps of strategy c0 against its bound, and the refined bound
+    car_portfolio_steps.py          steps of every strategy of the portfolio (count_steps=True)
 
 The repository's own ``furones/`` package is put first on ``PYTHONPATH`` for every script, so the
 experiments run the same whether or not Furones is installed.
@@ -46,6 +48,8 @@ SCRIPTS = [
     "car_almost_tree_time.py",
     "car_sqrt.py",
     "car_sqrt_time.py",
+    "car_steps.py",
+    "car_portfolio_steps.py",
 ]
 
 

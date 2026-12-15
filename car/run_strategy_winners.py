@@ -78,6 +78,7 @@ STRATEGIES: List[Tuple[str, Callable[[nx.Graph], Set[Any]]]] = [
     ("ownership_late", lambda G: A.order_ownership_witness_dominating_set(G, "late")),
     ("ownership_early", lambda G: A.order_ownership_witness_dominating_set(G, "early")),
     ("seed_and_complete", A.seed_and_complete_dominating_set),
+    ("four_seeds", lambda G: A.seed_and_complete_dominating_set(G, seed_limit=4)),
     ("salvador_baker", lambda G: A.salvador_planar_bipartite_baker_candidate(G, eps=1)),
     ("max_cut_double_cover", A.max_cut_bipartite),
     ("spanning_tree", A.spanning_tree_dominating_set),

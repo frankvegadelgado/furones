@@ -21,11 +21,11 @@ from furones.almost_tree import c0_dominating_set  # noqa: E402
 
 FAMILIES = ("hub", "edges", "dense")
 
-EXPECTED_VERSION = "0.4.0"
+EXPECTED_VERSION = "0.4.1"
 
 
 def check_version():
-    """Stop unless the code under test is the Furones ``0.4.0`` of this repository."""
+    """Stop unless the code under test is the Furones ``0.4.1`` of this repository."""
     package = pathlib.Path(_furones.__file__).resolve()
     if __version__ != EXPECTED_VERSION:
         sys.exit(f"furones {__version__} found, version {EXPECTED_VERSION} required ({package})")

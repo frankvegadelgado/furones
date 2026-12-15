@@ -5,12 +5,12 @@ with the planted modulator. The script reports the time, the time per vertex and
 of consecutive times (2 for a linear running time). No optimum is computed.
 
 The script only reads the code of this repository (the folder ``furones``); the package need not be
-installed, and it stops unless that code is version 0.4.0. Usage:
+installed, and it stops unless that code is version 0.4.1. Usage:
 ``python car/car_almost_tree_time.py [--quick]``.
 """
 import argparse
-import collections
 import time
+import collections
 
 from almost_tree_graphs import (FAMILIES, __version__, almost_tree, check_version, run_c0,
                                 write_csv)
@@ -29,22 +29,19 @@ def main():
         args.sizes, args.ks, args.seeds = [500, 1000, 2000], [0, 8], 1
 
     check_version()
-    print(f"furones {__version__}: running time of c0", flush=True)
-    total = sum(1 for _ in FAMILIES for k in args.ks for n in args.sizes if k < n) * args.seeds
-    done, started = 0, time.perf_counter()
+    print(f"furones {__version__}: running time of c0")
     rows = []
+    total = sum(1 for _ in FAMILIES for k in args.ks for n in args.sizes if k < n)
+    start, done = time.perf_counter(), 0
     for family in FAMILIES:
         for k in args.ks:
             for n in args.sizes:
                 if k >= n:
                     continue
+                mean_seconds = 0.0
                 for seed in range(args.seeds):
-                    done += 1
                     G, X = almost_tree(family, n, k, seed)
                     _, info = run_c0(G, X)
-                    print(f"[{done}/{total}] {family} k={k} n={n} seed={seed}: "
-                          f"{info['seconds']:.3f}s, {time.perf_counter() - started:.0f}s elapsed",
-                          flush=True)
                     size = G.number_of_nodes() + G.number_of_edges()
                     rows.append({
                         "family": family, "k": k, "n": G.number_of_nodes(),
@@ -53,6 +50,10 @@ def main():
                         "seconds": round(info["seconds"], 6),
                         "microseconds_per_n_plus_m": round(1e6 * info["seconds"] / size, 4),
                     })
+                    mean_seconds += info["seconds"] / args.seeds
+                done += 1
+                print(f"[{done}/{total}] {family:7} k={k:<3} n={n:<6} "
+                      f"c0 {mean_seconds:.4f} s ({time.perf_counter() - start:.1f} s)", flush=True)
     write_csv(args.csv, rows)
 
     groups = collections.defaultdict(list)

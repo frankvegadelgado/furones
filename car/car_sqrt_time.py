@@ -6,7 +6,7 @@ vertex and edge, and the ratio of consecutive times (4 for a linear running time
 computed. The family ``dense`` has about ``n * sqrt(n) / 4`` edges and stops at ``--dense-max-n``.
 
 The script only reads the code of this repository (the folder ``furones``); the package need not be
-installed, and it stops unless that code is version 0.4.0. Usage:
+installed, and it stops unless that code is version 0.4.1. Usage:
 ``python car/car_sqrt_time.py [--quick]``.
 """
 import argparse

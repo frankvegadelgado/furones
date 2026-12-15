@@ -28,9 +28,12 @@ A **dominating set** in a graph $G = (V, E)$ is a subset $D \subseteq V$ such th
 
 # The Furones Algorithm
 
-Furones v0.4.0 is a **linear-time candidate-comparison solver** for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.
+Furones v0.4.1 is a **linear-time candidate-comparison solver** for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.
 
 > **New in v0.4.0**: an **improvement phase** (`furones.improve`) applied to the pruned candidates — *union re-prune*, *weighted swap search*, *consensus forcing* and *final refinement* (see steps 7–8 below). A `candidates` option returns the ensemble to the caller.
+
+> **New in v0.4.1**: `furones.almost_tree` adds `padded_graph` (the padded graph of the paper, with its modulator and centre), `true_twin_quotient` (the quotient by true twins, with the lifts that restore a dominating set of the original graph) and `elimination_order` (an elimination ordering of width at most `|X| + 1` for a feedback vertex set `X`), which correspond to `Vega.PadGraph`, `Vega.Twins` and `Vega.Treewidth` of the Lean formalization. `c0_dominating_set` also reports `steps` (the vertices visited and adjacency entries read, as counted by `pyChoiceSteps` of `Vega.PySteps`) and `step_bound` (`trials * (4n + 8m)`) in `info`, and `exposed_vertices` gives the vertices of the modulator exposed to a seed, for the bound `|T| ≤ |C| + |exposed(C ∩ X)|` of `Vega.Refined`; `car/car_steps.py` checks both. `find_dominating_set(..., count_steps=True)` runs the strategies of the portfolio on a metered copy of the graph and stores in `info['steps']` the adjacency accesses of each strategy (`furones.steps`; `car/car_portfolio_steps.py` reports them), the quantities that `Vega.Portfolio` adds up. The output of the solver is unchanged.
+
 
 The pipeline consists of:
 

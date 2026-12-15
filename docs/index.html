@@ -53,9 +53,10 @@
 </ul>
 <hr>
 <h1>The Furones Algorithm</h1>
-<p>Furones v0.4.0 is a <strong>linear-time candidate-comparison solver</strong> for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.</p>
+<p>Furones v0.4.1 is a <strong>linear-time candidate-comparison solver</strong> for MDS. It builds a portfolio of dominating-set candidates on the input graph and returns the smallest validated one.</p>
 <blockquote>
 <p><strong>New in v0.4.0</strong>: an <strong>improvement phase</strong> (<code>furones.improve</code>) applied to the pruned candidates — <em>union re-prune</em>, <em>weighted swap search</em>, <em>consensus forcing</em> and <em>final refinement</em> (see steps 7–8 below). A <code>candidates</code> option returns the ensemble to the caller.</p>
+<p><strong>New in v0.4.1</strong>: <code>furones.almost_tree</code> adds <code>padded_graph</code> (the padded graph of the paper, with its modulator and centre), <code>true_twin_quotient</code> (the quotient by true twins, with the lifts that restore a dominating set of the original graph) and <code>elimination_order</code> (an elimination ordering of width at most <code>|X| + 1</code> for a feedback vertex set <code>X</code>), which correspond to <code>Vega.PadGraph</code>, <code>Vega.Twins</code> and <code>Vega.Treewidth</code> of the Lean formalization. <code>c0_dominating_set</code> also reports <code>steps</code> (the vertices visited and adjacency entries read, as counted by <code>pyChoiceSteps</code> of <code>Vega.PySteps</code>) and <code>step_bound</code> (<code>trials * (4n + 8m)</code>) in <code>info</code>, and <code>exposed_vertices</code> gives the vertices of the modulator exposed to a seed, for the bound <code>|T| ≤ |C| + |exposed(C ∩ X)|</code> of <code>Vega.Refined</code>; <code>car/car_steps.py</code> checks both. <code>find_dominating_set(..., count_steps=True)</code> runs the strategies of the portfolio on a metered copy of the graph and stores in <code>info['steps']</code> the adjacency accesses of each strategy (<code>furones.steps</code>; <code>car/car_portfolio_steps.py</code> reports them), the quantities that <code>Vega.Portfolio</code> adds up. The output of the solver is unchanged.</p>
 </blockquote>
 <p>The pipeline consists of:</p>
 <ol>
