@@ -7,6 +7,11 @@ enumeration), are called.
 """
 import networkx as nx
 
+#: Work of each bounded swap search, in units of n + m: its four segments get a quarter each, and the setup of a
+#: segment costs 3(n + m), so the search runs only when the budget exceeds 12.  The total work of a search is at most
+#: (20 + 4(8 + SWAP_BUDGET / 4 + 62))(n + m) (Vega.StrategyOps.swapCall_steps_le).
+SWAP_BUDGET=40.0
+
 
 def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, info=None, modulator=None, compress_twins=True, count_steps=False):
     from . import algorithm as base
@@ -35,17 +40,20 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
     g=q
     if count_steps:
         from . import steps as stepcount
-        base_steps=stepcount.steps_now()
         g=stepcount.metered(q)
+        base_steps=stepcount.steps_now()
         details['steps']=dict(vertices=len(g),edges=g.number_of_edges(),by_strategy={},total=0)
         taken=[stepcount.steps_now()]
-        def charge(name):
+        internal=[0]
+        def charge(name,extra=0):
+            # ``extra``: steps made on the index lists that a strategy builds from the graph (not graph reads)
             now=stepcount.steps_now()
-            details['steps']['by_strategy'][name]=now-taken[0]
+            details['steps']['by_strategy'][name]=now-taken[0]+extra
             taken[0]=now
-            details['steps']['total']=now-base_steps
+            internal[0]+=extra
+            details['steps']['total']=now-base_steps+internal[0]
     else:
-        def charge(name):pass
+        def charge(name,extra=0):pass
     nodes=set(g);pool=[];best=set(nodes)
     def record(name,raw):
         nonlocal best
@@ -96,12 +104,16 @@ def find_dominating_set(graph, *, lower_bound=0, improve=True, candidates=None, 
         adj=[[index[u] for u in g[v]] for v in order]
         indexed=[{index[v] for v in c} for c in pool]
         if indexed:
-            voted=refiners.union_reprune(adj,indexed)
-            record('union_reprune',{order[i] for i in voted});charge('union_reprune')
+            meter=[0]
+            voted=refiners.union_reprune(adj,indexed,meter)
+            record('union_reprune',{order[i] for i in voted});charge('union_reprune',meter[0] if count_steps else 0)
         for seed in (20261215,20261216):
             if len(best)<=lower_bound:break
             flags=[v in best for v in order]
-            chosen=weighted_swap_search(adj,flags,budget=8.0,seed=seed,floor=0,target=lower_bound)
-            record('bounded_swap_'+str(seed),{v for v,yes in zip(order,chosen) if yes});charge('bounded_swap_'+str(seed))
+            swap_stats={}
+            chosen=weighted_swap_search(adj,flags,budget=SWAP_BUDGET,seed=seed,floor=0,target=lower_bound,stats=swap_stats)
+            record('bounded_swap_'+str(seed),{v for v,yes in zip(order,chosen) if yes})
+            charge('bounded_swap_'+str(seed),swap_stats.get('work',0) if count_steps else 0)
+            if count_steps:details['steps'].setdefault('swap_iterations',{})[seed]=swap_stats.get('iterations',0)
     if not pool:record('all_vertices',nodes)
     return done()

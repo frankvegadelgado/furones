@@ -81,9 +81,7 @@
 <li><strong>Improvement phase</strong> (<code>improve=True</code>, the default; <code>furones.improve</code>), run on the working graph with a work budget linear in $n + m$:
 <ul>
 <li><strong>Union re-prune</strong> — the vertices chosen by at least half of the candidates, completed greedily by maximum coverage into a dominating set and pruned.</li>
-<li><strong>Weighted swap search</strong> (<code>furones.weighted_search</code>) — from the smallest set, a fixed-size set may leave vertices undominated; the weights of the undominated vertices grow at every step, a vertex is swapped out by best-of-sample score and one from an undominated vertex's closed neighbourhood is swapped in under configuration checking; every dominating set found is recorded and one vertex is removed to try the next smaller size.</li>
-<li><strong>Consensus forcing</strong> — the vertices chosen by at least two thirds of the candidates are forced, the rest is completed greedily, pruned and improved by the swap search.</li>
-<li><strong>Final refinement</strong> — the swap search again, with another seed, from the smallest set found.</li>
+<li><strong>Bounded swap searches</strong> (<code>furones.weighted_search</code>) — two searches, with seeds 20261215 and 20261216, each from the smallest set found so far: a fixed-size set may leave vertices undominated; the weights of the undominated vertices grow at every step, a vertex is swapped out by best-of-sample score and one from an undominated vertex's closed neighbourhood is swapped in under configuration checking; every dominating set found is recorded and one vertex is removed to try the next smaller size. Each search has a work budget of $40(n+m)$ (<code>SWAP_BUDGET</code> in <code>furones.polynomial</code>), split into four segments.</li>
 </ul>
 <p>The result replaces the portfolio minimum only when it is a smaller dominating set, so steps 1–7 and their guarantees are unchanged.</p>
 </li>
@@ -98,7 +96,7 @@
 <h3>Near-threshold ratio hypothesis</h3>
 <p>Furones is conjectured to satisfy $|D| \le \max\{4,,\frac{1}{2}\ln n\}\cdot\gamma(G)$ on every graph. Proving this for all graphs would imply <strong>P = NP</strong> (via Dinur–Steurer). The hypothesis is already proved unconditionally for all graphs of maximum degree $\Delta \le \sqrt{n}/e$.</p>
 <h3>Runtime</h3>
-<p>$\mathcal{O}(n+m)$ for fixed parameters (large hidden constant). The Baker reduced-solve uses the default $\varepsilon = 1$ (shift $k = 1$), a constant factor; the improvement phase uses a work budget of $\max(100(n+m),\,300\,000)$ per swap search (a search segment also stops after $100(n+m)$ units of work, at least $5\,000$, without a smaller dominating set), so it is $\mathcal{O}(n+m)$ as well; the max-cut double-cover candidate $C_X$ is also $\mathcal{O}(n+m)$ (build the double cover with $2n$ nodes and $2m$ edges, then one BFS min-side cut).</p>
+<p>$\mathcal{O}(n+m)$ for fixed parameters (large hidden constant). The Baker reduced-solve uses the default $\varepsilon = 1$ (shift $k = 1$), a constant factor; the improvement phase uses a work budget of $40(n+m)$ per swap search (a search segment also stops after $100(n+m)$ units of work without a smaller dominating set), so it is $\mathcal{O}(n+m)$ as well; the max-cut double-cover candidate $C_X$ is also $\mathcal{O}(n+m)$ (build the double cover with $2n$ nodes and $2m$ edges, then one BFS min-side cut). The step bounds of every strategy and of the whole pipeline are proved in Lean (<code>Vega/Linear.lean</code>, <code>furones_programs_linear</code>, in the repository <code>vega</code>): for every graph the steps are at most $(8(s_1+4)+8(s_2+4)+s+8c+1600)(n+m)$, where $s_1, s_2$ are the numbers of seeds of the two guided families, $s$ the number of candidates of the union re-prune and $c$ the constant of Baker's bound; the pendant and isolated cascade scans at most $8(n+m)$ adjacency entries for a neighbour outside the closed neighbourhood, and <code>car/car_portfolio_steps.py</code> compares the measured steps of every strategy with these bounds.</p>
 <hr>
 <h1>CAR Benchmarks</h1>
 <p>The <code>car/</code> folder contains three reproducible exact-optimum studies. Every study imports the <strong>installed</strong> Furones package and compares it against the exact domination number $\gamma(G)$ computed by exhaustive search.</p>
@@ -196,7 +194,7 @@
 </tbody>
 </table>
 <h2>CAR-002: Per-Strategy Ablation (<code>run_integrity_measurements.py</code>)</h2>
-<p>Each exposed strategy is measured independently on the same 1 000-instance benchmark. The script also measures the four improvement strategies (<code>union_reprune</code>, <code>swap_search</code>, <code>consensus_forcing</code>, <code>final_refinement</code>), each computed from the pruned base candidates of the instance; <code>run_strategy_winners.py</code> reports the winners over any graph set.</p>
+<p>Each exposed strategy is measured independently on the same 1 000-instance benchmark. The strategies are those of the Furones pipeline, run on the quotient by true twins in the order of <code>furones.polynomial</code>, followed by the guided run of <code>c0</code> and the improvement phase (<code>union_reprune</code> and the two bounded swap searches), each computed from the pruned candidates of the instance; <code>run_strategy_winners.py</code> reports the winners over any graph set.</p>
 <table>
 <thead>
 <tr>
@@ -209,18 +207,53 @@
 </thead>
 <tbody>
 <tr>
-<td>Seed-and-complete</td>
+<td>Bounded swap search (each of the two seeds)</td>
 <td>100.0 %</td>
-<td>99.8 %</td>
+<td>100.0 %</td>
 <td>1.000</td>
-<td>1.250</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Guided $c_0$</td>
+<td>100.0 %</td>
+<td>99.9 %</td>
+<td>1.000</td>
+<td>1.333</td>
+</tr>
+<tr>
+<td>Four-seed completion</td>
+<td>100.0 %</td>
+<td>99.3 %</td>
+<td>1.002</td>
+<td>1.500</td>
+</tr>
+<tr>
+<td>Union re-prune</td>
+<td>100.0 %</td>
+<td>96.1 %</td>
+<td>1.015</td>
+<td>1.500</td>
+</tr>
+<tr>
+<td>TSCC/Baker/lift</td>
+<td>100.0 %</td>
+<td>95.8 %</td>
+<td>1.015</td>
+<td>1.500</td>
 </tr>
 <tr>
 <td>Greedy max-coverage ($C_G$)</td>
 <td>100.0 %</td>
-<td>92.7 %</td>
-<td>1.023</td>
+<td>92.0 %</td>
+<td>1.027</td>
 <td>1.500</td>
+</tr>
+<tr>
+<td>Strategy $c_0$</td>
+<td>100.0 %</td>
+<td>91.0 %</td>
+<td>1.048</td>
+<td>2.000</td>
 </tr>
 <tr>
 <td>Closed-degree coverage</td>
@@ -232,50 +265,50 @@
 <tr>
 <td>Reverse delete, low-degree</td>
 <td>100.0 %</td>
-<td>88.7 %</td>
+<td>88.8 %</td>
 <td>1.049</td>
 <td>2.500</td>
 </tr>
 <tr>
 <td>Medium-degree witnesses</td>
 <td>100.0 %</td>
-<td>88.3 %</td>
+<td>88.4 %</td>
 <td>1.054</td>
 <td>2.500</td>
 </tr>
 <tr>
-<td>TSCC/Baker/lift</td>
+<td>Spanning-forest DP</td>
 <td>100.0 %</td>
-<td>87.8 %</td>
-<td>1.052</td>
+<td>86.1 %</td>
+<td>1.057</td>
 <td>2.000</td>
 </tr>
 <tr>
 <td>Salvador auxiliary</td>
 <td>100.0 %</td>
-<td>84.9 %</td>
-<td>1.107</td>
+<td>85.9 %</td>
+<td>1.103</td>
 <td>5.000</td>
 </tr>
 <tr>
 <td>Low-degree witnesses</td>
 <td>100.0 %</td>
-<td>84.8 %</td>
+<td>84.9 %</td>
 <td>1.080</td>
 <td>3.000</td>
 </tr>
 <tr>
 <td>Order ownership, late</td>
-<td>79.2 %</td>
-<td>65.8 %</td>
-<td>1.060</td>
+<td>100.0 %</td>
+<td>82.5 %</td>
+<td>1.057</td>
 <td>2.000</td>
 </tr>
 <tr>
 <td>Order ownership, early</td>
-<td>79.2 %</td>
-<td>64.5 %</td>
-<td>1.065</td>
+<td>100.0 %</td>
+<td>80.8 %</td>
+<td>1.063</td>
 <td>2.000</td>
 </tr>
 <tr>
@@ -288,8 +321,8 @@
 <tr>
 <td>Max-cut double cover ($C_X$)</td>
 <td>100.0 %</td>
-<td>58.4 %</td>
-<td>1.217</td>
+<td>58.2 %</td>
+<td>1.219</td>
 <td>5.000</td>
 </tr>
 <tr>
@@ -302,8 +335,8 @@
 <tr>
 <td>Reverse delete, high-degree</td>
 <td>100.0 %</td>
-<td>27.9 %</td>
-<td>1.428</td>
+<td>27.5 %</td>
+<td>1.432</td>
 <td>5.000</td>
 </tr>
 </tbody>
@@ -480,8 +513,8 @@
 <td>8–16</td>
 <td>1–5</td>
 <td>1.000</td>
-<td>1.000</td>
-<td>100.0 %</td>
+<td>1.500</td>
+<td>99.9 %</td>
 <td>100 %</td>
 </tr>
 <tr>
@@ -489,9 +522,9 @@
 <td>1 428</td>
 <td>8–16</td>
 <td>2–5</td>
-<td>1.001</td>
-<td>1.333</td>
-<td>99.7 %</td>
+<td>1.008</td>
+<td>1.500</td>
+<td>97.9 %</td>
 <td>100 %</td>
 </tr>
 <tr>
@@ -499,14 +532,14 @@
 <td><strong>10 000</strong></td>
 <td><strong>4–16</strong></td>
 <td><strong>1–5</strong></td>
-<td><strong>1.000</strong></td>
-<td><strong>1.333</strong></td>
-<td><strong>99.95 %</strong></td>
+<td><strong>1.001</strong></td>
+<td><strong>1.500</strong></td>
+<td><strong>99.69 %</strong></td>
 <td><strong>100 %</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Zero violations</strong> of $\rho(n)$ across all 10 000 adversarial instances. The worst observed ratio was 1.333 (a dense random-regular graph, $n = 16$, $\gamma = 3$, returned size 4), well below $\rho = 4$.</p>
+<p><strong>Zero violations</strong> of $\rho(n)$ across all 10 000 adversarial instances. The worst observed ratio was 1.5 (for example a random-regular graph with $n = 16$, $\gamma = 2$, returned size 3), well below $\rho = 4$.</p>
 <hr>
 <h1>Problem Statement</h1>
 <p>Input: A Boolean Adjacency Matrix $M$.</p>

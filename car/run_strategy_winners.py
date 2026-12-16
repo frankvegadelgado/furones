@@ -4,14 +4,15 @@
 """
 CAR strategy-winner report for Furones (Minimum Dominating Set).
 
-Runs every candidate strategy of ``furones.algorithm.find_dominating_set``
-separately on each instance, prunes each candidate exactly as the portfolio
-does (``prune_redundant_vertices_dominating``), checks that it dominates the
-graph, and records which strategy (or strategies, on ties) produced the
-smallest set.  The four improvement strategies of ``furones.improve`` (union
-re-prune, swap search, consensus forcing, final refinement) are computed from
-the pruned base candidates of the instance and compete in the same table.  The full Furones answer and, when requested, the exact optimum
-are reported alongside.
+Runs every candidate strategy of ``furones.polynomial.find_dominating_set`` (the pipeline behind
+``furones.algorithm.find_dominating_set``) separately on each instance, on the quotient by true
+twins that the pipeline uses, prunes each candidate exactly as the pipeline does, checks that it
+dominates the graph, and records which strategy (or strategies, on ties) produced the smallest
+set.  The guided run of ``c0``, the union re-prune and the two bounded swap searches of the
+pipeline are computed from the pruned candidates of the instance, in the order of the pipeline,
+and compete in the same table.  The full Furones answer and, when requested, the exact optimum
+are reported alongside; the answer of Furones is the smallest valid candidate, so it equals the
+best strategy size.
 
 Instances come from built-in generator families and/or a directory of DIMACS
 files (the same format ``iris``/``furones`` read).
@@ -44,9 +45,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from furones import algorithm as A  # noqa: E402
-from furones import baker_algo, tscc_ds_reduction  # noqa: E402
-from furones.almost_tree import c0_dominating_set  # noqa: E402
-from furones.improve import improvement_steps  # noqa: E402
+from furones import improve as refiners  # noqa: E402
+from furones.almost_tree import c0_dominating_set, resolve_modulator  # noqa: E402
+from furones.weighted_search import weighted_swap_search  # noqa: E402
+from furones.weighted_twins import compress  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -54,91 +56,106 @@ from furones.improve import improvement_steps  # noqa: E402
 # ---------------------------------------------------------------------------
 
 
-def _lifted_tscc_baker(G: nx.Graph, eps: float = 1.0) -> Set[Any]:
-    """C_L: TSCC pendant cascade + Baker on the reduced graph, lifted back."""
-    G_reduced, forced_ds, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(G)
-    if not G_reduced:
-        return set(forced_ds)
-    mapping = {u: k for k, u in enumerate(G_reduced.nodes())}
-    unmapping = {k: u for u, k in mapping.items()}
-    B = baker_algo.Graph(G_reduced.number_of_nodes())
-    for u, v in G_reduced.edges():
-        B.add_edge(mapping[u], mapping[v])
-    sol = baker_algo.baker_ptas(B, eps, verbose=False)
-    return lift({unmapping[u] for u in sol})
+def _generators(q: nx.Graph) -> List[Tuple[str, Callable[[], Set[Any]]]]:
+    """The strategies of furones.polynomial after c0 and reverse_delete_input, as calls on q."""
+    out: List[Tuple[str, Callable[[], Set[Any]]]] = [
+        ("max_coverage", lambda: A.greedy_max_coverage_dominating_set(q)),
+        ("closed_degree", lambda: A.greedy_closed_degree_dominating_set(q)),
+        ("low_degree_witness", lambda: A.low_degree_witness_dominating_set(q)),
+        ("medium_degree_witness", lambda: A.medium_degree_witness_dominating_set(q)),
+        ("owner_late", lambda: A.order_ownership_witness_dominating_set(q, "late")),
+        ("owner_early", lambda: A.order_ownership_witness_dominating_set(q, "early")),
+        ("reverse_delete_reverse", lambda: A.reverse_delete_dominating_set(q, "reverse_input")),
+        ("reverse_delete_high", lambda: A.reverse_delete_dominating_set(q, "high_degree")),
+        ("reverse_delete_low", lambda: A.reverse_delete_dominating_set(q, "low_degree")),
+        ("spanning_forest_dp", lambda: A.spanning_tree_dominating_set(q)),
+        ("baker_tscc", lambda: A.lifted_tscc_baker_dominating_set(q)),
+        ("bipartite_double_cover", lambda: A.max_cut_bipartite(q)),
+        ("four_seeds", lambda: A.seed_and_complete_dominating_set(q, seed_limit=4)),
+    ]
+    if len(q) <= 3000 and q.number_of_edges() <= 15000:
+        out.append(("auxiliary_fixed_layers",
+                    lambda: A.salvador_planar_bipartite_baker_candidate(q, eps=1.0)))
+    return out
 
 
-STRATEGIES: List[Tuple[str, Callable[[nx.Graph], Set[Any]]]] = [
-    ("c0", lambda G: c0_dominating_set(G)),
-    ("lifted_tscc_baker", _lifted_tscc_baker),
-    ("closed_degree_sweep", A.greedy_closed_degree_dominating_set),
-    ("greedy_max_coverage", A.greedy_max_coverage_dominating_set),
-    ("low_degree_witness", A.low_degree_witness_dominating_set),
-    ("medium_degree_witness", A.medium_degree_witness_dominating_set),
-    ("ownership_late", lambda G: A.order_ownership_witness_dominating_set(G, "late")),
-    ("ownership_early", lambda G: A.order_ownership_witness_dominating_set(G, "early")),
-    ("seed_and_complete", A.seed_and_complete_dominating_set),
-    ("four_seeds", lambda G: A.seed_and_complete_dominating_set(G, seed_limit=4)),
-    ("salvador_baker", lambda G: A.salvador_planar_bipartite_baker_candidate(G, eps=1)),
-    ("max_cut_double_cover", A.max_cut_bipartite),
-    ("spanning_tree", A.spanning_tree_dominating_set),
-    ("reverse_delete_input", lambda G: A.reverse_delete_dominating_set(G, "input")),
-    ("reverse_delete_reverse", lambda G: A.reverse_delete_dominating_set(G, "reverse_input")),
-    ("reverse_delete_high", lambda G: A.reverse_delete_dominating_set(G, "high_degree")),
-    ("reverse_delete_low", lambda G: A.reverse_delete_dominating_set(G, "low_degree")),
-]
-# Improvement strategies (furones.improve): computed from the pruned base candidates of the same instance.
-IMPROVEMENT_NAMES = ["union_reprune", "swap_search", "consensus_forcing", "final_refinement"]
-# c0 run again on the modulator vertices of the sets of the strategies above (as in furones.polynomial).
+SWAP_SEEDS = (20261215, 20261216)
+GENERATOR_NAMES = ["reverse_delete_input", "max_coverage", "closed_degree", "low_degree_witness",
+                   "medium_degree_witness", "owner_late", "owner_early", "reverse_delete_reverse",
+                   "reverse_delete_high", "reverse_delete_low", "spanning_forest_dp", "baker_tscc",
+                   "bipartite_double_cover", "four_seeds", "auxiliary_fixed_layers"]
 GUIDED_NAME = "c0_guided"
-STRATEGY_NAMES = [name for name, _ in STRATEGIES] + [GUIDED_NAME] + IMPROVEMENT_NAMES
+IMPROVEMENT_NAMES = ["union_reprune"] + [f"bounded_swap_{seed}" for seed in SWAP_SEEDS]
+STRATEGY_NAMES = ["c0"] + GENERATOR_NAMES + [GUIDED_NAME] + IMPROVEMENT_NAMES
 
 
 def _working_graph(graph: nx.Graph) -> Tuple[nx.Graph, Set[Any]]:
-    """Same preprocessing as find_dominating_set: drop self-loops and isolates."""
+    """Same preprocessing as furones.polynomial: drop self-loops; isolated vertices stay."""
     W = nx.Graph(graph)
     W.remove_edges_from(list(nx.selfloop_edges(W)))
-    isolates = set(nx.isolates(W))
-    W.remove_nodes_from(isolates)
-    return W, isolates
+    return W, set()
 
 
 def run_strategies(graph: nx.Graph) -> Dict[str, Dict[str, Any]]:
-    """Return {strategy: {size, valid, seconds, error}} for one instance."""
+    """Return {strategy: {size, valid, seconds, error}} for one instance.
+
+    The strategies run on the quotient of the graph by true twins, in the order of
+    furones.polynomial; a strategy that does not run on the instance (auxiliary_fixed_layers on
+    a large graph) has no entry.  Sizes include the isolated vertices.
+    """
     W, isolates = _working_graph(graph)
     out: Dict[str, Dict[str, Any]] = {}
-    base_sets: List[Set[Any]] = []
+    if W.number_of_nodes():
+        q = compress(W, kind="true")[0]
+    else:
+        q = W
+    nodes = set(q)
+    pool: List[Set[Any]] = []
+    best: List[Set[Any]] = [set(nodes)]
 
     def record(name: str, produce: Callable[[], Set[Any]], t0: float) -> None:
         rec: Dict[str, Any] = {"size": None, "valid": False, "seconds": 0.0, "error": ""}
         try:
-            if W.number_of_nodes() == 0:
+            if not nodes:
                 D: Set[Any] = set()
+                rec["valid"] = True
             else:
-                D = A.prune_redundant_vertices_dominating(W, set(produce()))
-            full = D | isolates
-            rec["valid"] = nx.is_dominating_set(graph, full)
-            rec["size"] = len(full)
-            if rec["valid"] and name not in IMPROVEMENT_NAMES:
-                base_sets.append(D)
+                raw = set(produce()) & nodes
+                if nx.is_dominating_set(q, raw):
+                    D = A.prune_redundant_vertices_dominating(q, raw)
+                    rec["valid"] = nx.is_dominating_set(q, D)
+                else:
+                    D = raw
+            rec["size"] = len(D) + len(isolates)
+            if rec["valid"]:
+                pool.append(D)
+                if len(D) < len(best[0]):
+                    best[0] = D
         except Exception as exc:  # a failing strategy must not stop the run
             rec["error"] = f"{type(exc).__name__}: {exc}"[:200]
         rec["seconds"] = time.perf_counter() - t0
         out[name] = rec
 
-    for name, fn in STRATEGIES:
-        record(name, lambda fn=fn: fn(W), time.perf_counter())
+    modulus = resolve_modulator(q, None) if nodes else None
+    record("c0", lambda: c0_dominating_set(q, modulator=modulus), time.perf_counter())
+    record("reverse_delete_input", lambda: A.reverse_delete_dominating_set(q, "input"), time.perf_counter())
+    for name, build in _generators(q):
+        record(name, build, time.perf_counter())
+    record(GUIDED_NAME, lambda: c0_dominating_set(q, modulator=modulus, seeds=list(pool)), time.perf_counter())
 
-    record(GUIDED_NAME, lambda: c0_dominating_set(W, seeds=list(base_sets)), time.perf_counter())
-
-    t0 = time.perf_counter()
-    try:
-        produced = dict(improvement_steps(W, base_sets)) if W.number_of_nodes() else {}
-    except Exception:
-        produced = {}
-    phase = time.perf_counter() - t0
-    for name in IMPROVEMENT_NAMES:
-        record(name, lambda name=name: produced.get(name, set()), time.perf_counter() - phase / len(IMPROVEMENT_NAMES))
+    order = list(q)
+    index = {v: i for i, v in enumerate(order)}
+    adj = [[index[u] for u in q[v]] for v in order]
+    indexed = [{index[v] for v in c} for c in pool]
+    record("union_reprune",
+           lambda: {order[i] for i in refiners.union_reprune(adj, indexed)} if indexed else set(),
+           time.perf_counter())
+    for seed in SWAP_SEEDS:
+        def swap(seed: int = seed) -> Set[Any]:
+            flags = [v in best[0] for v in order]
+            chosen = weighted_swap_search(adj, flags, budget=8.0, seed=seed, floor=0, target=0)
+            return {v for v, yes in zip(order, chosen) if yes}
+        record(f"bounded_swap_{seed}", swap, time.perf_counter())
     return out
 
 
@@ -349,7 +366,7 @@ def main() -> None:
                     "unique_winner": winners[0] if len(winners) == 1 else "",
                 }
                 for s in STRATEGY_NAMES:
-                    row[f"{s}_size"] = sizes.get(s, "invalid" if not res[s]["error"] else "error")
+                    row[f"{s}_size"] = sizes.get(s, "" if s not in res else ("invalid" if not res[s]["error"] else "error"))
                 writer.writerow(row)
                 fh.flush()
 

@@ -331,9 +331,9 @@ def order_ownership_witness_dominating_set(G: nx.Graph, mode: str = "late") -> S
         if owner is not None:
             scores[owner] += 1
 
+    # With no owner (every degree at most the threshold, as on regular graphs) all scores are 0
+    # and the sweep below runs over the vertices in input order, so the result still dominates G.
     max_score = max(scores.values(), default=0)
-    if max_score <= 0:
-        return set()
 
     buckets = [[] for _ in range(max_score + 1)]
     for v in nodes:
@@ -562,8 +562,13 @@ def salvador_planar_bipartite_baker_candidate(G: nx.Graph, eps: float = 1.0) -> 
         if isinstance(node, tuple) and len(node) == 3 and node[0] == "inc"
     }
 
-    if not decoded:
-        return set()
+    # The decoded set need not dominate G (vertices without incident edges have no incidence
+    # node, and a vertex of another component may be missed): every vertex that is neither in the
+    # set nor adjacent to it is added, so the candidate always dominates G.
+    covered = set(decoded)
+    for v in decoded:
+        covered.update(G[v])
+    decoded |= {v for v in G if v not in covered}
 
     return prune_redundant_vertices_dominating(G, decoded)
 
@@ -894,35 +899,38 @@ def tree_minimum_dominating_set(T: nx.Graph) -> Set[Any]:
     return result
 
 
-def maximum_degree_sum_spanning_forest(G: nx.Graph) -> nx.Graph:
+def degree_first_spanning_forest(G: nx.Graph) -> nx.Graph:
     """
-    Maximum spanning forest of G with edge weight deg(u) + deg(v).
+    Spanning forest of G grown by breadth-first search from the vertices of
+    highest degree.
 
-    Weights are integers in [2, 2*Delta], so Kruskal runs on bucket-sorted
-    edges with NetworkX's ``UnionFind``: O(n + m * alpha(n)) instead of the
-    O(m log m) comparison sort used by ``nx.maximum_spanning_tree``.  The
-    resulting forest keeps the edges of high-degree vertices, so a vertex that
-    dominates many vertices in G keeps as many of them as possible as tree
-    neighbours.
+    The roots are taken in non-increasing order of degree (a bucket sort) and
+    every tree is a breadth-first tree of its component, so a vertex of high
+    degree keeps all the vertices that are still unvisited when it is reached
+    as tree neighbours.  The construction reads every vertex and every
+    adjacency list once: O(n + m) steps, with no union-find structure.
     """
     deg = dict(G.degree())
-    max_w = 2 * max(deg.values(), default=0)
-    buckets: List[List[Tuple[Any, Any]]] = [[] for _ in range(max_w + 1)]
-    for u, v in G.edges():
-        buckets[deg[u] + deg[v]].append((u, v))
+    max_deg = max(deg.values(), default=0)
+    buckets: List[List[Any]] = [[] for _ in range(max_deg + 1)]
+    for v, d in deg.items():
+        buckets[d].append(v)
 
     T = nx.Graph()
     T.add_nodes_from(G.nodes())
-    uf = nx.utils.UnionFind(G.nodes())
-    need = G.number_of_nodes() - 1
-    for w in range(max_w, -1, -1):
-        for u, v in buckets[w]:
-            if uf[u] != uf[v]:
-                uf.union(u, v)
-                T.add_edge(u, v)
-                need -= 1
-        if need <= 0:
-            break
+    seen: Set[Any] = set()
+    for d in range(max_deg, -1, -1):
+        for root in buckets[d]:
+            if root in seen:
+                continue
+            seen.add(root)
+            queue = [root]
+            for x in queue:
+                for y in G[x]:
+                    if y not in seen:
+                        seen.add(y)
+                        T.add_edge(x, y)
+                        queue.append(y)
     return T
 
 
@@ -948,10 +956,10 @@ def _prune_low_degree_first(G: nx.Graph, D: Set[Any]) -> Set[Any]:
 
 def spanning_tree_dominating_set(G: nx.Graph) -> Set[Any]:
     """
-    Candidate C_T: exact MDS of a maximum spanning tree, pruned in G.
+    Candidate C_T: exact MDS of a spanning forest of G, pruned in G.
 
     For every connected component C of G:
-      1. build a maximum (degree-sum) spanning tree T of C;
+      1. build a spanning tree T of C by breadth-first search from the vertex of highest degree;
       2. solve MDS exactly on T with the linear tree DP;
       3. prune the tree optimum to an inclusion-minimal dominating set of C,
          dropping low-degree vertices first (non-tree edges usually make
@@ -962,10 +970,10 @@ def spanning_tree_dominating_set(G: nx.Graph) -> Set[Any]:
     never undominated leftovers to peel and re-queue.  Hence
     gamma(G) <= |C_T| <= gamma(T), with equality on forests.
 
-    Runtime: O(n + m * alpha(n)).
+    Runtime: O(n + m).
     """
     D: Set[Any] = set()
-    T = maximum_degree_sum_spanning_forest(G)
+    T = degree_first_spanning_forest(G)
     S_T = tree_minimum_dominating_set(T)
     for comp in nx.connected_components(G):
         C = G.subgraph(comp)
@@ -979,12 +987,21 @@ def spanning_tree_dominating_set(G: nx.Graph) -> Set[Any]:
 BAKER_EPSILON = 1.0
 
 
+def _step_counter(G):
+    """The step counter of a metered graph (``furones.steps``), or ``None`` for an ordinary graph."""
+    from . import steps
+    return steps.counter() if isinstance(G, steps.MeteredGraph) else None
+
+
+
 def lifted_tscc_baker_dominating_set(G: nx.Graph) -> Set[Any]:
     """Baker's PTAS on the planar kernel of ``G``, lifted back to ``G`` and pruned.
 
-    The reduction of :mod:`furones.tscc_ds_reduction` (isolated and pendant rules) gives a planar kernel;
-    Baker's algorithm of :mod:`furones.baker_algo` runs on it with ``eps = BAKER_EPSILON`` (``k = 1``,
-    no exponential step), and the solution is lifted with the forced vertices and the isolated vertices.
+    The cascade of :mod:`furones.tscc_ds_reduction` (isolated and pendant rules, no forest projection)
+    gives the kernel; Baker's algorithm of :mod:`furones.baker_algo` runs on it with
+    ``eps = BAKER_EPSILON`` (``k = 1``, no exponential step), and the solution is lifted with the
+    forced vertices and the isolated vertices.  Every step of the strategy is linear in the size of
+    ``G``.
     """
     work = G.copy()
     work.remove_edges_from(list(nx.selfloop_edges(work)))
@@ -992,11 +1009,11 @@ def lifted_tscc_baker_dominating_set(G: nx.Graph) -> Set[Any]:
     work.remove_nodes_from(isolates)
     if work.number_of_nodes() == 0:
         return set(isolates)
-    reduced, forced, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(work)
+    reduced, forced, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(work, project_to_forest=False)
     if reduced:
         mapping = {u: k for k, u in enumerate(reduced.nodes())}
         unmapping = {k: u for u, k in mapping.items()}
-        graph = baker_algo.Graph(reduced.number_of_nodes())
+        graph = baker_algo.Graph(reduced.number_of_nodes(), steps=_step_counter(G))
         for u, v in reduced.edges():
             graph.add_edge(mapping[u], mapping[v])
         solution = baker_algo.baker_ptas(graph, BAKER_EPSILON, verbose=False)

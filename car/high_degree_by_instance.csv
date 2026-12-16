@@ -177,7 +177,7 @@ index,seed,family,n,m,delta,Delta,high_degree,gamma,furones_size,furones_valid,r
 175,12520,complete,10,45,9,9,True,1,1,True,1.0,1.0,4.0,True,True
 176,12521,cocktail_party,16,112,14,14,True,2,2,True,1.0,1.875,4.0,True,True
 177,12522,circulant,15,30,4,4,True,3,3,True,1.0,1.0,4.0,True,True
-178,12523,random_regular,16,64,8,8,True,2,3,True,1.5,1.125,4.0,True,False
+178,12523,random_regular,16,64,8,8,True,2,2,True,1.0,1.125,4.0,True,True
 179,12524,erdos_renyi,15,50,4,11,True,3,3,True,1.0,2.4,4.0,True,True
 180,12525,hypercube,8,13,3,4,True,2,2,True,1.0,1.25,4.0,True,True
 181,12526,paley,5,6,2,3,True,2,2,True,1.0,1.6,4.0,True,True
@@ -268,7 +268,7 @@ index,seed,family,n,m,delta,Delta,high_degree,gamma,furones_size,furones_valid,r
 266,12611,complete,9,36,8,8,True,1,1,True,1.0,1.0,4.0,True,True
 267,12612,cocktail_party,8,24,6,6,True,2,2,True,1.0,1.75,4.0,True,True
 268,12613,circulant,16,32,4,4,True,4,4,True,1.0,1.25,4.0,True,True
-269,12614,random_regular,14,28,4,4,True,3,4,True,1.3333,1.0714,4.0,True,False
+269,12614,random_regular,14,28,4,4,True,3,3,True,1.0,1.0714,4.0,True,True
 270,12615,erdos_renyi,16,62,5,11,True,2,2,True,1.0,1.5,4.0,True,True
 271,12616,hypercube,16,34,4,6,True,4,4,True,1.0,1.75,4.0,True,True
 272,12617,paley,13,39,6,6,True,3,3,True,1.0,1.6154,4.0,True,True
@@ -828,14 +828,14 @@ index,seed,family,n,m,delta,Delta,high_degree,gamma,furones_size,furones_valid,r
 826,13171,complete,13,78,12,12,True,1,1,True,1.0,1.0,4.0,True,True
 827,13172,cocktail_party,12,60,10,10,True,2,2,True,1.0,1.8333,4.0,True,True
 828,13173,circulant,9,27,6,6,True,2,2,True,1.0,1.5556,4.0,True,True
-829,13174,random_regular,12,30,5,5,True,2,3,True,1.5,1.0,4.0,True,False
+829,13174,random_regular,12,30,5,5,True,2,2,True,1.0,1.0,4.0,True,True
 830,13175,erdos_renyi,12,43,3,9,True,2,2,True,1.0,1.6667,4.0,True,True
 831,13176,hypercube,16,35,4,5,True,4,4,True,1.0,1.5,4.0,True,True
 832,13177,paley,13,41,6,7,True,2,2,True,1.0,1.2308,4.0,True,True
 833,13178,complete,11,55,10,10,True,1,1,True,1.0,1.0,4.0,True,True
 834,13179,cocktail_party,12,60,10,10,True,2,2,True,1.0,1.8333,4.0,True,True
 835,13180,circulant,12,48,8,8,True,2,2,True,1.0,1.5,4.0,True,True
-836,13181,random_regular,14,28,4,4,True,3,4,True,1.3333,1.0714,4.0,True,False
+836,13181,random_regular,14,28,4,4,True,3,3,True,1.0,1.0714,4.0,True,True
 837,13182,erdos_renyi,8,18,2,7,True,1,1,True,1.0,1.0,4.0,True,True
 838,13183,hypercube,16,32,4,4,True,4,4,True,1.0,1.25,4.0,True,True
 839,13184,paley,13,39,6,6,True,3,3,True,1.0,1.6154,4.0,True,True
@@ -961,7 +961,7 @@ index,seed,family,n,m,delta,Delta,high_degree,gamma,furones_size,furones_valid,r
 959,13304,complete,13,78,12,12,True,1,1,True,1.0,1.0,4.0,True,True
 960,13305,cocktail_party,8,24,6,6,True,2,2,True,1.0,1.75,4.0,True,True
 961,13306,circulant,14,91,13,13,True,1,1,True,1.0,1.0,4.0,True,True
-962,13307,random_regular,13,39,6,6,True,2,3,True,1.5,1.0769,4.0,True,False
+962,13307,random_regular,13,39,6,6,True,2,2,True,1.0,1.0769,4.0,True,True
 963,13308,erdos_renyi,10,19,2,6,True,2,2,True,1.0,1.4,4.0,True,True
 964,13309,hypercube,16,33,4,5,True,4,4,True,1.0,1.5,4.0,True,True
 965,13310,paley,13,40,6,7,True,3,3,True,1.0,1.8462,4.0,True,True

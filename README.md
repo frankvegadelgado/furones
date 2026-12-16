@@ -49,15 +49,13 @@ The pipeline consists of:
    - $C_S$ — seed-and-complete
    - $C_B$ — Salvador-style bipartite auxiliary
    - $C_X$ — **max-cut double-cover** (min-side maximum cut of the bipartite double cover $B(H)$, decoded by first coordinate; validated)
-   - $C_T$ — **spanning-tree candidate**: exact tree DP for MDS on a maximum degree-sum spanning tree (bucket Kruskal, $\mathcal{O}(n + m\,\alpha(n))$), then pruned in the original graph; exact on forests
+   - $C_T$ — **spanning-tree candidate**: exact tree DP for MDS on a spanning forest grown by breadth-first search from the vertices of highest degree ($\mathcal{O}(n + m)$, no union-find), then pruned in the original graph; exact on forests
    - $C_R$ — reverse-delete (multiple deterministic orders)
 6. **Pruning** (`PruneRedundantDominating`): each candidate is made inclusion-minimal.
 7. **Portfolio minimum**: the smallest valid (dominates the original graph) pruned candidate is the baseline answer.
 8. **Improvement phase** (`improve=True`, the default; `furones.improve`), run on the working graph with a work budget linear in $n + m$:
    - **Union re-prune** — the vertices chosen by at least half of the candidates, completed greedily by maximum coverage into a dominating set and pruned.
-   - **Weighted swap search** (`furones.weighted_search`) — from the smallest set, a fixed-size set may leave vertices undominated; the weights of the undominated vertices grow at every step, a vertex is swapped out by best-of-sample score and one from an undominated vertex's closed neighbourhood is swapped in under configuration checking; every dominating set found is recorded and one vertex is removed to try the next smaller size.
-   - **Consensus forcing** — the vertices chosen by at least two thirds of the candidates are forced, the rest is completed greedily, pruned and improved by the swap search.
-   - **Final refinement** — the swap search again, with another seed, from the smallest set found.
+   - **Bounded swap searches** (`furones.weighted_search`) — two searches, with seeds 20261215 and 20261216, each from the smallest set found so far: a fixed-size set may leave vertices undominated; the weights of the undominated vertices grow at every step, a vertex is swapped out by best-of-sample score and one from an undominated vertex's closed neighbourhood is swapped in under configuration checking; every dominating set found is recorded and one vertex is removed to try the next smaller size. Each search has a work budget of $40(n+m)$ (`SWAP_BUDGET` in `furones.polynomial`), split into four segments.
 
    The result replaces the portfolio minimum only when it is a smaller dominating set, so steps 1–7 and their guarantees are unchanged.
 
@@ -74,7 +72,7 @@ Furones is conjectured to satisfy $|D| \le \max\\{4,\,\frac{1}{2}\ln n\\}\cdot\g
 
 ### Runtime
 
-$\mathcal{O}(n+m)$ for fixed parameters (large hidden constant). The Baker reduced-solve uses the default $\varepsilon = 1$ (shift $k = 1$), a constant factor; the improvement phase uses a work budget of $\max(100(n+m),\,300\,000)$ per swap search (a search segment also stops after $100(n+m)$ units of work, at least $5\,000$, without a smaller dominating set), so it is $\mathcal{O}(n+m)$ as well; the max-cut double-cover candidate $C_X$ is also $\mathcal{O}(n+m)$ (build the double cover with $2n$ nodes and $2m$ edges, then one BFS min-side cut).
+$\mathcal{O}(n+m)$ for fixed parameters (large hidden constant). The Baker reduced-solve uses the default $\varepsilon = 1$ (shift $k = 1$), a constant factor; the improvement phase uses a work budget of $40(n+m)$ per swap search (a search segment also stops after $100(n+m)$ units of work without a smaller dominating set), so it is $\mathcal{O}(n+m)$ as well; the max-cut double-cover candidate $C_X$ is also $\mathcal{O}(n+m)$ (build the double cover with $2n$ nodes and $2m$ edges, then one BFS min-side cut). The step bounds of every strategy and of the whole pipeline are proved in Lean (`Vega/Linear.lean`, `furones_programs_linear`, in the repository `vega`): for every graph the steps are at most $(8(s_1+4)+8(s_2+4)+s+8c+1600)(n+m)$, where $s_1, s_2$ are the numbers of seeds of the two guided families, $s$ the number of candidates of the union re-prune and $c$ the constant of Baker's bound; the pendant and isolated cascade scans at most $8(n+m)$ adjacency entries for a neighbour outside the closed neighbourhood, and `car/car_portfolio_steps.py` compares the measured steps of every strategy with these bounds.
 
 ---
 
@@ -101,24 +99,29 @@ The `car/` folder contains three reproducible exact-optimum studies. Every study
 
 ## CAR-002: Per-Strategy Ablation (`run_integrity_measurements.py`)
 
-Each exposed strategy is measured independently on the same 1 000-instance benchmark. The script also measures the four improvement strategies (`union_reprune`, `swap_search`, `consensus_forcing`, `final_refinement`), each computed from the pruned base candidates of the instance; `run_strategy_winners.py` reports the winners over any graph set.
+Each exposed strategy is measured independently on the same 1 000-instance benchmark. The strategies are those of the Furones pipeline, run on the quotient by true twins in the order of `furones.polynomial`, followed by the guided run of `c0` and the improvement phase (`union_reprune` and the two bounded swap searches), each computed from the pruned candidates of the instance; `run_strategy_winners.py` reports the winners over any graph set.
 
 | Strategy | Valid | Optimal | Mean ratio | Max ratio |
 |---|---|---|---|---|
-| Seed-and-complete | 100.0 % | 99.8 % | 1.000 | 1.250 |
-| Greedy max-coverage ($C_G$) | 100.0 % | 92.7 % | 1.023 | 1.500 |
+| Bounded swap search (each of the two seeds) | 100.0 % | 100.0 % | 1.000 | 1.000 |
+| Guided $c_0$ | 100.0 % | 99.9 % | 1.000 | 1.333 |
+| Four-seed completion | 100.0 % | 99.3 % | 1.002 | 1.500 |
+| Union re-prune | 100.0 % | 96.1 % | 1.015 | 1.500 |
+| TSCC/Baker/lift | 100.0 % | 95.8 % | 1.015 | 1.500 |
+| Greedy max-coverage ($C_G$) | 100.0 % | 92.0 % | 1.027 | 1.500 |
+| Strategy $c_0$ | 100.0 % | 91.0 % | 1.048 | 2.000 |
 | Closed-degree coverage | 100.0 % | 89.0 % | 1.048 | 2.500 |
-| Reverse delete, low-degree | 100.0 % | 88.7 % | 1.049 | 2.500 |
-| Medium-degree witnesses | 100.0 % | 88.3 % | 1.054 | 2.500 |
-| TSCC/Baker/lift | 100.0 % | 87.8 % | 1.052 | 2.000 |
-| Salvador auxiliary | 100.0 % | 84.9 % | 1.107 | 5.000 |
-| Low-degree witnesses | 100.0 % | 84.8 % | 1.080 | 3.000 |
-| Order ownership, late | 79.2 % | 65.8 % | 1.060 | 2.000 |
-| Order ownership, early | 79.2 % | 64.5 % | 1.065 | 2.000 |
+| Reverse delete, low-degree | 100.0 % | 88.8 % | 1.049 | 2.500 |
+| Medium-degree witnesses | 100.0 % | 88.4 % | 1.054 | 2.500 |
+| Spanning-forest DP | 100.0 % | 86.1 % | 1.057 | 2.000 |
+| Salvador auxiliary | 100.0 % | 85.9 % | 1.103 | 5.000 |
+| Low-degree witnesses | 100.0 % | 84.9 % | 1.080 | 3.000 |
+| Order ownership, late | 100.0 % | 82.5 % | 1.057 | 2.000 |
+| Order ownership, early | 100.0 % | 80.8 % | 1.063 | 2.000 |
 | Reverse delete, reverse | 100.0 % | 61.2 % | 1.176 | 3.500 |
-| **Max-cut double cover ($C_X$)** | 100.0 % | 58.4 % | 1.217 | 5.000 |
+| **Max-cut double cover ($C_X$)** | 100.0 % | 58.2 % | 1.219 | 5.000 |
 | Reverse delete, input order | 100.0 % | 57.9 % | 1.241 | 5.000 |
-| Reverse delete, high-degree | 100.0 % | 27.9 % | 1.428 | 5.000 |
+| Reverse delete, high-degree | 100.0 % | 27.5 % | 1.432 | 5.000 |
 
 No single strategy is universally optimal; the portfolio minimum combines them to achieve 100 % optimal on every instance.
 
@@ -150,11 +153,11 @@ Actively searches for worst-case instances. Base seed 1 000, **10 000 instances*
 | Perfect-code perturbed | 1 429 | 7–16 | 1–4 | 1.000 | 1.000 | 100.0 % | 100 % |
 | Efficient circulant | 1 429 | 10–16 | 2–4 | 1.000 | 1.000 | 100.0 % | 100 % |
 | Cocktail / multipartite | 1 428 | 4–16 | 2 | 1.000 | 1.000 | 100.0 % | 100 % |
-| Random dense | 1 428 | 8–16 | 1–5 | 1.000 | 1.000 | 100.0 % | 100 % |
-| Random regular | 1 428 | 8–16 | 2–5 | 1.001 | 1.333 | 99.7 % | 100 % |
-| **Overall** | **10 000** | **4–16** | **1–5** | **1.000** | **1.333** | **99.95 %** | **100 %** |
+| Random dense | 1 428 | 8–16 | 1–5 | 1.000 | 1.500 | 99.9 % | 100 % |
+| Random regular | 1 428 | 8–16 | 2–5 | 1.008 | 1.500 | 97.9 % | 100 % |
+| **Overall** | **10 000** | **4–16** | **1–5** | **1.001** | **1.500** | **99.69 %** | **100 %** |
 
-**Zero violations** of $\rho(n)$ across all 10 000 adversarial instances. The worst observed ratio was 1.333 (a dense random-regular graph, $n = 16$, $\gamma = 3$, returned size 4), well below $\rho = 4$.
+**Zero violations** of $\rho(n)$ across all 10 000 adversarial instances. The worst observed ratio was 1.5 (for example a random-regular graph with $n = 16$, $\gamma = 2$, returned size 3), well below $\rho = 4$.
 
 ---
 

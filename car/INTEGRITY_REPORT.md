@@ -1,6 +1,6 @@
 # Furones v0.4.1 Integrity Report
 
-Generated: 2026-12-15T00:25:51.827120+00:00
+Generated: 2026-12-16T01:24:43.244200+00:00
 
 This is a human-readable Integrity Report prepared for Gauge Freedom Journal's
 AI-assistance/CAR expectation. It documents the exact-optimum measurement run
@@ -63,26 +63,26 @@ Median final ratio to optimum: `1.000`.
 
 | case | family | n | m | optimum_size | final_size | final_ratio_to_optimum | min_valid_candidate_size | min_attaining_strategies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bipartite_000 | random_bipartite | 6 | 2 | 4 | 4 | 1.000 | 4 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_001 | random_bipartite | 7 | 3 | 4 | 4 | 1.000 | 4 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_reverse, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_002 | random_bipartite | 8 | 5 | 4 | 4 | 1.000 | 4 | c0, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_003 | random_bipartite | 9 | 4 | 6 | 6 | 1.000 | 6 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_reverse, reverse_delete_high_degree, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_004 | random_bipartite | 10 | 7 | 4 | 4 | 1.000 | 4 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_005 | random_bipartite | 7 | 9 | 2 | 2 | 1.000 | 2 | c0, greedy_max_coverage, closed_degree, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_006 | random_bipartite | 8 | 3 | 5 | 5 | 1.000 | 5 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_007 | random_bipartite | 9 | 6 | 4 | 4 | 1.000 | 4 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_008 | random_bipartite | 10 | 6 | 6 | 6 | 1.000 | 6 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_reverse, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_009 | random_bipartite | 11 | 10 | 6 | 6 | 1.000 | 6 | c0, greedy_max_coverage, closed_degree, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_010 | random_bipartite | 8 | 9 | 3 | 3 | 1.000 | 3 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_reverse, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_011 | random_bipartite | 9 | 13 | 3 | 3 | 1.000 | 3 | c0, greedy_max_coverage, closed_degree, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_012 | random_bipartite | 10 | 6 | 5 | 5 | 1.000 | 5 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_013 | random_bipartite | 11 | 8 | 5 | 5 | 1.000 | 5 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_high_degree, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_014 | random_bipartite | 12 | 13 | 5 | 5 | 1.000 | 5 | c0, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_015 | random_bipartite | 9 | 10 | 3 | 3 | 1.000 | 3 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_reverse, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_016 | random_bipartite | 10 | 13 | 3 | 3 | 1.000 | 3 | c0, greedy_max_coverage, closed_degree, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_017 | random_bipartite | 11 | 13 | 4 | 4 | 1.000 | 4 | c0, greedy_max_coverage, closed_degree, order_ownership_late, order_ownership_early, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_018 | random_bipartite | 12 | 5 | 8 | 8 | 1.000 | 8 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_reverse, reverse_delete_high_degree, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
-| bipartite_019 | random_bipartite | 13 | 8 | 7 | 7 | 1.000 | 7 | c0, greedy_max_coverage, closed_degree, low_degree_witness, medium_degree_witness, seed_and_complete, four_seeds, spanning_forest_dp, salvador_auxiliary, max_cut_double_cover, reverse_delete_input, reverse_delete_high_degree, reverse_delete_low_degree, lifted_tscc_baker, c0_guided, union_reprune, swap_search, consensus_forcing, final_refinement |
+| bipartite_000 | random_bipartite | 6 | 2 | 4 | 4 | 1.000 | 4 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_001 | random_bipartite | 7 | 3 | 4 | 4 | 1.000 | 4 | c0, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_002 | random_bipartite | 8 | 5 | 4 | 4 | 1.000 | 4 | c0, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_low, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_003 | random_bipartite | 9 | 4 | 6 | 6 | 1.000 | 6 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_high, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_004 | random_bipartite | 10 | 7 | 4 | 4 | 1.000 | 4 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_005 | random_bipartite | 7 | 9 | 2 | 2 | 1.000 | 2 | c0, max_coverage, closed_degree, owner_late, owner_early, reverse_delete_low, baker_tscc, four_seeds, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_006 | random_bipartite | 8 | 3 | 5 | 5 | 1.000 | 5 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_007 | random_bipartite | 9 | 6 | 4 | 4 | 1.000 | 4 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_008 | random_bipartite | 10 | 6 | 6 | 6 | 1.000 | 6 | c0, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_009 | random_bipartite | 11 | 10 | 6 | 6 | 1.000 | 6 | c0, max_coverage, closed_degree, owner_late, owner_early, reverse_delete_low, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_010 | random_bipartite | 8 | 9 | 3 | 3 | 1.000 | 3 | c0, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_011 | random_bipartite | 9 | 13 | 3 | 3 | 1.000 | 3 | c0, max_coverage, closed_degree, owner_late, owner_early, reverse_delete_low, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_012 | random_bipartite | 10 | 6 | 5 | 5 | 1.000 | 5 | c0, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_low, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_013 | random_bipartite | 11 | 8 | 5 | 5 | 1.000 | 5 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_high, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_014 | random_bipartite | 12 | 13 | 5 | 5 | 1.000 | 5 | c0, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_low, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_015 | random_bipartite | 9 | 10 | 3 | 3 | 1.000 | 3 | c0, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_016 | random_bipartite | 10 | 13 | 3 | 3 | 1.000 | 3 | c0, max_coverage, closed_degree, owner_late, owner_early, reverse_delete_low, baker_tscc, four_seeds, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_017 | random_bipartite | 11 | 13 | 4 | 4 | 1.000 | 4 | c0, max_coverage, closed_degree, owner_late, owner_early, spanning_forest_dp, baker_tscc, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_018 | random_bipartite | 12 | 5 | 8 | 8 | 1.000 | 8 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, owner_late, owner_early, reverse_delete_reverse, reverse_delete_high, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
+| bipartite_019 | random_bipartite | 13 | 8 | 7 | 7 | 1.000 | 7 | c0, reverse_delete_input, max_coverage, closed_degree, low_degree_witness, medium_degree_witness, reverse_delete_high, reverse_delete_low, spanning_forest_dp, baker_tscc, bipartite_double_cover, four_seeds, auxiliary_fixed_layers, c0_guided, union_reprune, bounded_swap_20261215, bounded_swap_20261216 |
 
 ## CAR-002: Per-Strategy Ablation
 
@@ -93,28 +93,26 @@ percentages need not sum to 100.
 
 | strategy | valid_percent | optimal_percent | min_attaining_percent | mean_ratio_to_optimum_valid | max_ratio_to_optimum_valid |
 | --- | --- | --- | --- | --- | --- |
-| consensus_forcing | 100.000 | 100.000 | 100.000 | 1.000 | 1.000 |
-| final_refinement | 100.000 | 100.000 | 100.000 | 1.000 | 1.000 |
-| swap_search | 100.000 | 100.000 | 100.000 | 1.000 | 1.000 |
+| bounded_swap_20261215 | 100.000 | 100.000 | 100.000 | 1.000 | 1.000 |
+| bounded_swap_20261216 | 100.000 | 100.000 | 100.000 | 1.000 | 1.000 |
 | c0_guided | 100.000 | 99.900 | 99.900 | 1.000 | 1.333 |
-| seed_and_complete | 100.000 | 99.800 | 99.800 | 1.000 | 1.250 |
-| four_seeds | 100.000 | 99.400 | 99.400 | 1.002 | 1.500 |
-| union_reprune | 100.000 | 96.600 | 96.600 | 1.013 | 1.500 |
-| greedy_max_coverage | 100.000 | 92.700 | 92.700 | 1.023 | 1.500 |
-| spanning_forest_dp | 100.000 | 91.300 | 91.300 | 1.029 | 1.500 |
-| c0 | 100.000 | 90.100 | 90.100 | 1.052 | 2.000 |
+| four_seeds | 100.000 | 99.300 | 99.300 | 1.002 | 1.500 |
+| union_reprune | 100.000 | 96.100 | 96.100 | 1.015 | 1.500 |
+| baker_tscc | 100.000 | 95.800 | 95.800 | 1.015 | 1.500 |
+| max_coverage | 100.000 | 92.000 | 92.000 | 1.027 | 1.500 |
+| c0 | 100.000 | 91.000 | 91.000 | 1.048 | 2.000 |
 | closed_degree | 100.000 | 89.000 | 89.000 | 1.048 | 2.500 |
-| reverse_delete_low_degree | 100.000 | 88.700 | 88.700 | 1.049 | 2.500 |
-| medium_degree_witness | 100.000 | 88.300 | 88.300 | 1.054 | 2.500 |
-| lifted_tscc_baker | 100.000 | 87.800 | 87.800 | 1.052 | 2.000 |
-| salvador_auxiliary | 100.000 | 85.700 | 85.700 | 1.104 | 5.000 |
-| low_degree_witness | 100.000 | 84.800 | 84.800 | 1.080 | 3.000 |
-| order_ownership_late | 79.200 | 65.800 | 65.800 | 1.060 | 2.000 |
-| order_ownership_early | 79.200 | 64.500 | 64.500 | 1.065 | 2.000 |
+| reverse_delete_low | 100.000 | 88.800 | 88.800 | 1.049 | 2.500 |
+| medium_degree_witness | 100.000 | 88.400 | 88.400 | 1.054 | 2.500 |
+| spanning_forest_dp | 100.000 | 86.100 | 86.100 | 1.057 | 2.000 |
+| auxiliary_fixed_layers | 100.000 | 85.900 | 85.900 | 1.103 | 5.000 |
+| low_degree_witness | 100.000 | 84.900 | 84.900 | 1.080 | 3.000 |
+| owner_late | 100.000 | 82.500 | 82.500 | 1.057 | 2.000 |
+| owner_early | 100.000 | 80.800 | 80.800 | 1.063 | 2.000 |
 | reverse_delete_reverse | 100.000 | 61.200 | 61.200 | 1.176 | 3.500 |
-| max_cut_double_cover | 100.000 | 58.400 | 58.400 | 1.217 | 5.000 |
+| bipartite_double_cover | 100.000 | 58.200 | 58.200 | 1.219 | 5.000 |
 | reverse_delete_input | 100.000 | 57.900 | 57.900 | 1.241 | 5.000 |
-| reverse_delete_high_degree | 100.000 | 27.900 | 27.900 | 1.428 | 5.000 |
+| reverse_delete_high | 100.000 | 27.500 | 27.500 | 1.432 | 5.000 |
 
 ## Companion CAR Studies
 

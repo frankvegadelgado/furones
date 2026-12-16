@@ -64,13 +64,16 @@ def _ensure_furones_importable() -> None:
 _ensure_furones_importable()
 
 from furones import __version__ as FURONES_VERSION
-from furones import baker_algo, tscc_ds_reduction
+from furones import baker_algo
+from furones import improve as refiners
 from furones.almost_tree import c0_dominating_set
-from furones.improve import improvement_steps
+from furones.weighted_search import weighted_swap_search
+from furones.weighted_twins import compress
 from furones.algorithm import (
     find_dominating_set,
     greedy_closed_degree_dominating_set,
     greedy_max_coverage_dominating_set,
+    lifted_tscc_baker_dominating_set,
     low_degree_witness_dominating_set,
     max_cut_bipartite,
     medium_degree_witness_dominating_set,
@@ -317,63 +320,42 @@ def benchmark_cases() -> list[BenchmarkCase]:
 
 
 def cleaned_graph(G: nx.Graph) -> tuple[nx.Graph, set[Any]]:
+    """Same preprocessing as furones.polynomial: drop self-loops; isolated vertices stay."""
     H = G.copy()
     H.remove_edges_from(list(nx.selfloop_edges(H)))
-    isolates = set(nx.isolates(H))
-    H.remove_nodes_from(isolates)
-    return H, isolates
-
-
-def lifted_tscc_baker_candidate(H: nx.Graph, eps: float = 1.0) -> set[Any]:
-    if H.number_of_nodes() == 0:
-        return set()
-    reduced, forced, lift = tscc_ds_reduction.reduce_to_tscc_for_ds(H)
-    if reduced.number_of_nodes() == 0:
-        return prune_redundant_vertices_dominating(H, set(forced))
-    mapping = {u: i for i, u in enumerate(reduced.nodes())}
-    unmapping = {i: u for u, i in mapping.items()}
-    reduced_for_baker = baker_algo.Graph(reduced.number_of_nodes())
-    for u, v in reduced.edges():
-        reduced_for_baker.add_edge(mapping[u], mapping[v])
-    reduced_solution = baker_algo.baker_ptas(reduced_for_baker, eps, verbose=False)
-    lifted = lift({unmapping[u] for u in reduced_solution})
-    return prune_redundant_vertices_dominating(H, set(lifted))
+    return H, set()
 
 
 CandidateFn = Callable[[nx.Graph], set[Any]]
 
 
+# The strategies of furones.polynomial, in its order, run on the quotient of the graph by true twins.
 STRATEGIES: list[tuple[str, CandidateFn]] = [
     ("c0", lambda G: c0_dominating_set(G)),
-    ("greedy_max_coverage", greedy_max_coverage_dominating_set),
+    ("reverse_delete_input", lambda G: reverse_delete_dominating_set(G, "input")),
+    ("max_coverage", greedy_max_coverage_dominating_set),
     ("closed_degree", greedy_closed_degree_dominating_set),
     ("low_degree_witness", low_degree_witness_dominating_set),
     ("medium_degree_witness", medium_degree_witness_dominating_set),
-    ("order_ownership_late", lambda G: order_ownership_witness_dominating_set(G, "late")),
-    ("order_ownership_early", lambda G: order_ownership_witness_dominating_set(G, "early")),
-    ("seed_and_complete", seed_and_complete_dominating_set),
-    ("four_seeds", lambda G: seed_and_complete_dominating_set(G, seed_limit=4)),
-    ("spanning_forest_dp", spanning_tree_dominating_set),
-    ("salvador_auxiliary", salvador_planar_bipartite_baker_candidate),
-    ("max_cut_double_cover", max_cut_bipartite),
-    ("reverse_delete_input", lambda G: reverse_delete_dominating_set(G, "input")),
+    ("owner_late", lambda G: order_ownership_witness_dominating_set(G, "late")),
+    ("owner_early", lambda G: order_ownership_witness_dominating_set(G, "early")),
     ("reverse_delete_reverse", lambda G: reverse_delete_dominating_set(G, "reverse_input")),
-    ("reverse_delete_high_degree", lambda G: reverse_delete_dominating_set(G, "high_degree")),
-    ("reverse_delete_low_degree", lambda G: reverse_delete_dominating_set(G, "low_degree")),
-    ("lifted_tscc_baker", lifted_tscc_baker_candidate),
+    ("reverse_delete_high", lambda G: reverse_delete_dominating_set(G, "high_degree")),
+    ("reverse_delete_low", lambda G: reverse_delete_dominating_set(G, "low_degree")),
+    ("spanning_forest_dp", spanning_tree_dominating_set),
+    ("baker_tscc", lifted_tscc_baker_dominating_set),
+    ("bipartite_double_cover", max_cut_bipartite),
+    ("four_seeds", lambda G: seed_and_complete_dominating_set(G, seed_limit=4)),
+    ("auxiliary_fixed_layers", lambda G: salvador_planar_bipartite_baker_candidate(G, eps=1.0)),
 ]
 
 # c0 run with the base candidates as seeds (the choices C_j inter X), as Furones does after its generators.
 GUIDED_NAME = "c0_guided"
 
-# Improvement strategies (furones.improve). They are not base strategies: each one is computed from the pruned base
-# candidates above (and from the sets found by the improvement strategies before it).
-IMPROVEMENT_STRATEGIES: list[str] = [
-    "union_reprune",
-    "swap_search",
-    "consensus_forcing",
-    "final_refinement",
-]
+# The improvement phase of furones.polynomial: the union re-prune of the candidates and two bounded swap searches,
+# each started from the smallest candidate so far.
+SWAP_SEEDS = (20261215, 20261216)
+IMPROVEMENT_STRATEGIES: list[str] = ["union_reprune"] + [f"bounded_swap_{seed}" for seed in SWAP_SEEDS]
 ALL_STRATEGY_NAMES: list[str] = [name for name, _ in STRATEGIES] + [GUIDED_NAME] + IMPROVEMENT_STRATEGIES
 
 
@@ -426,6 +408,7 @@ def run_measurements() -> tuple[
     for case in cases:
         G = case.graph
         H, isolates = cleaned_graph(G)
+        Q = compress(H, kind="true")[0] if H.number_of_nodes() else H
         case_strategy_rows: list[dict[str, Any]] = []
 
         start = time.perf_counter()
@@ -436,18 +419,20 @@ def run_measurements() -> tuple[
         final_optimal = bool(final_valid and len(final_solution) == case.reference_size)
 
         base_sets: list[set[Any]] = []
+        last_valid: list[set[Any] | None] = [None]
 
         def measure(strategy_name: str, produce: Callable[[], set[Any]]) -> None:
             start = time.perf_counter()
             error = None
             try:
                 raw_candidate = set(produce())
-                candidate, valid = finalize_candidate(G, H, isolates, raw_candidate)
+                candidate, valid = finalize_candidate(G, Q, isolates, raw_candidate)
             except Exception as exc:  # pragma: no cover - report path
                 candidate = set()
                 valid = False
                 error = f"{type(exc).__name__}: {exc}"
             seconds = time.perf_counter() - start
+            last_valid[0] = set(candidate - isolates) if valid else None
             if valid and strategy_name not in IMPROVEMENT_STRATEGIES:
                 base_sets.append(candidate - isolates)
             ratio = len(candidate) / case.reference_size if valid else None
@@ -469,22 +454,45 @@ def run_measurements() -> tuple[
             )
 
         for strategy_name, strategy_fn in STRATEGIES:
-            measure(strategy_name, lambda fn=strategy_fn: fn(H))
+            measure(strategy_name, lambda fn=strategy_fn: fn(Q))
 
         measure(
             GUIDED_NAME,
-            lambda: c0_dominating_set(H, seeds=[set(s) for s in base_sets]) if H.number_of_nodes() else set(),
+            lambda: c0_dominating_set(Q, seeds=[set(s) for s in base_sets]) if Q.number_of_nodes() else set(),
         )
 
-        # Improvement strategies, computed once from the pruned base candidates; the time of the whole phase is
-        # charged to the first step and each later step is timed on its own conversion only.
-        start = time.perf_counter()
-        steps = improvement_steps(H, base_sets) if H.number_of_nodes() else []
-        phase_seconds = time.perf_counter() - start
-        produced = dict(steps)
-        for strategy_name in IMPROVEMENT_STRATEGIES:
-            measure(strategy_name, lambda name=strategy_name: produced.get(name, set()))
-            case_strategy_rows[-1]["seconds"] += phase_seconds / len(IMPROVEMENT_STRATEGIES)
+        # Improvement phase, in the order of furones.polynomial: the union re-prune of the candidates found so far, then
+        # the bounded swap searches, each started from the smallest candidate so far.
+        order = list(Q)
+        index = {v: i for i, v in enumerate(order)}
+        adj = [[index[u] for u in Q[v]] for v in order]
+        pool: list[set[Any]] = list(base_sets)
+
+        def union_reprune() -> set[Any]:
+            if not pool:
+                return set()
+            voted = refiners.union_reprune(adj, [{index[v] for v in c} for c in pool])
+            return {order[i] for i in voted}
+
+        def swap(seed: int) -> set[Any]:
+            if not pool:
+                return set()
+            start_set = min(pool, key=len)
+            flags = [v in start_set for v in order]
+            chosen = weighted_swap_search(adj, flags, budget=8.0, seed=seed, floor=0, target=0)
+            return {v for v, yes in zip(order, chosen) if yes}
+
+        if Q.number_of_nodes():
+            measure("union_reprune", union_reprune)
+            if last_valid[0] is not None:
+                pool.append(last_valid[0])
+            for seed in SWAP_SEEDS:
+                measure(f"bounded_swap_{seed}", lambda seed=seed: swap(seed))
+                if last_valid[0] is not None:
+                    pool.append(last_valid[0])
+        else:
+            for strategy_name in IMPROVEMENT_STRATEGIES:
+                measure(strategy_name, set)
 
         valid_candidate_sizes = [
             row["candidate_size"] for row in case_strategy_rows if row["valid"]

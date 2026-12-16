@@ -16,6 +16,7 @@ installed, and it stops unless that code is version 0.4.1. Usage:
 ``python car/car_steps.py [--quick]``.
 """
 import argparse
+import os
 import time
 
 from almost_tree_graphs import FAMILIES, __version__, almost_tree, check_version, write_csv
@@ -31,7 +32,7 @@ def main():
     parser.add_argument("--sizes", type=int, nargs="+", default=[200, 1000, 5000])
     parser.add_argument("--ks", type=int, nargs="+", default=[0, 1, 2, 4, 8, 16, 32, 64])
     parser.add_argument("--seeds", type=int, default=3, help="graphs per configuration")
-    parser.add_argument("--csv", default="car_steps.csv")
+    parser.add_argument("--csv", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "car_steps.csv"))
     args = parser.parse_args()
     if args.quick:
         args.sizes, args.ks, args.seeds = [100, 300], [0, 2, 8, 32], 1

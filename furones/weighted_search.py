@@ -77,11 +77,13 @@ class _IndexedSet:
 
 
 def _search(adj: list[list[int]], in_s: list[bool], budget: float, seed: int,
-            floor: int, weight_limit: float, target: int = 0) -> list[bool]:
+            floor: int, weight_limit: float, target: int = 0, stats: dict | None = None) -> list[bool]:
     """Improve the dominating set ``in_s`` by the weighted swap search. Returns a dominating set no larger than
-    ``in_s``."""
+    ``in_s``. When ``stats`` is a dictionary, the work counter of the search is added to ``stats['work']``."""
     n = len(adj)
     m = sum(len(a) for a in adj) // 2
+    if stats is not None:
+        stats['work'] = stats.get('work', 0) + 2 * n
     best = list(in_s)
     if m == 0:
         return best
@@ -253,18 +255,25 @@ def _search(adj: list[list[int]], in_s: list[bool], budget: float, seed: int,
                 wv[y] = max(1, wv[y] // 2)
             recompute()
             work += 3 * (n + m)
+    if stats is not None:
+        stats['work'] = stats.get('work', 0) + work
+        stats['iterations'] = stats.get('iterations', 0) + step
     return best
 
 
 def weighted_swap_search(adj: list[list[int]], in_s: list[bool], budget: float, seed: int,
-                         floor: int, target: int = 0) -> list[bool]:
+                         floor: int, target: int = 0, stats: dict | None = None) -> list[bool]:
     """Improve the dominating set ``in_s`` by the weighted swap search, in segments: the work
     ``max(budget * (n + m), floor)`` is split into :data:`SEGMENTS` equal parts, segment ``i`` uses the weight cap
     ``WEIGHT_LIMITS[(seed + i) % len(WEIGHT_LIMITS)]`` and starts, with fresh weights, from the best set found so far.
     Returns a dominating set no larger than ``in_s``. The search stops as soon as a set of at most ``target`` vertices
-    is found."""
+    is found. When ``stats`` is a dictionary, ``stats['work']`` receives the work of the whole call (the work counters
+    of the segments and the passes over the vertices made here), ``stats['iterations']`` the number of steps of the
+    searches."""
     n = len(adj)
     m = sum(len(a) for a in adj) // 2
+    if stats is not None:
+        stats['work'] = stats.get('work', 0) + n + len(adj)
     total = max(budget * (n + m), floor)
     part = total / SEGMENTS
     best = list(in_s)
@@ -272,7 +281,9 @@ def weighted_swap_search(adj: list[list[int]], in_s: list[bool], budget: float, 
         if sum(best) <= target:
             break
         cap = WEIGHT_LIMITS[(seed + i) % len(WEIGHT_LIMITS)]
-        res = _search(adj, best, 0.0, seed + 7919 * i, int(part), cap, target)
+        res = _search(adj, best, 0.0, seed + 7919 * i, int(part), cap, target, stats)
+        if stats is not None:
+            stats['work'] += 3 * n
         if sum(res) < sum(best):
             best = res
     return best

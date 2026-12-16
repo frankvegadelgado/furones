@@ -83,6 +83,7 @@ import math
 import sys
 import time
 from collections import defaultdict, deque
+import itertools
 from itertools import product
 from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 
@@ -90,22 +91,49 @@ from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 # §1  GRAPH
 # ─────────────────────────────────────────────────────────────────────────────
 
-class Graph:
-    """Undirected graph on integer vertices 0 … n-1."""
+class _CountingAdj(dict):
+    """Adjacency dictionary that adds ``1 + |N(v)|`` to a shared counter at every ``adj[v]``."""
 
-    def __init__(self, n: int = 0):
+    __slots__ = ("steps",)
+
+    def __init__(self, steps):
+        super().__init__()
+        self.steps = steps
+
+    def __getitem__(self, v):
+        nbrs = dict.__getitem__(self, v)
+        self.steps[0] += 1 + len(nbrs)
+        return nbrs
+
+
+class Graph:
+    """Undirected graph on integer vertices 0 … n-1.
+
+    ``steps`` is an optional one-element list; when it is given, every adjacency access
+    ``adj[v]`` adds ``1 + |N(v)|`` to it (see :mod:`furones.steps`).
+    """
+
+    def __init__(self, n: int = 0, steps=None):
         self.vertices: Set[int] = set(range(n))
-        self.adj: Dict[int, Set[int]] = {v: set() for v in range(n)}
+        self.steps = steps
+        self.adj: Dict[int, Set[int]] = {v: set() for v in range(n)} if steps is None else _CountingAdj(steps)
+        if steps is not None:
+            for v in range(n):
+                dict.__setitem__(self.adj, v, set())
 
     # ── Mutation ──────────────────────────────────────────────────────────────
 
     def add_vertex(self, v: int) -> None:
         self.vertices.add(v)
-        self.adj.setdefault(v, set())
+        if v not in self.adj:
+            dict.__setitem__(self.adj, v, set())
 
     def add_edge(self, u: int, v: int) -> None:
         self.add_vertex(u); self.add_vertex(v)
-        self.adj[u].add(v); self.adj[v].add(u)
+        dict.__getitem__(self.adj, u).add(v)
+        dict.__getitem__(self.adj, v).add(u)
+        if self.steps is not None:
+            self.steps[0] += 2          # one step for each endpoint, not the current degree
 
     # ── Accessors ─────────────────────────────────────────────────────────────
 
@@ -117,7 +145,7 @@ class Graph:
 
     @property
     def num_edges(self) -> int:
-        return sum(len(nb) for nb in self.adj.values()) // 2
+        return sum(len(nb) for nb in dict.values(self.adj)) // 2
 
     # ── Sub-graphs ────────────────────────────────────────────────────────────
 
@@ -207,7 +235,7 @@ def bfs_layers(G: Graph, root: int) -> Dict[int, int]:
     # Seed the BFS with the requested root first so its component
     # gets the "natural" distances; remaining components are handled
     # in vertex order so the result is deterministic.
-    seeds = [root] + sorted(G.vertices - {root})
+    seeds = itertools.chain((root,), G.vertices)
     for seed in seeds:
         if seed in dist:
             continue          # already reached by an earlier BFS wave
@@ -715,7 +743,7 @@ def baker_ptas(
     k   = max(1, math.ceil(1.0 / epsilon))
     n   = len(G.vertices)
     m   = G.num_edges
-    two_ec = G.is_2_edge_connected()
+    two_ec = G.is_2_edge_connected() if verbose else None
 
     if verbose:
         bar = "═" * 62
@@ -767,25 +795,9 @@ def baker_ptas(
             dominated.add(v)
             dominated |= G.adj[v]
 
-        # Greedily cover any separator not yet dominated.
-        # We pick whichever vertex (from all of V) covers the most
-        # undominated separators per step — cheaper than blindly adding
-        # every undominated separator, and still preserves the ratio bound.
-        undom_seps = separators - dominated
-        while undom_seps:
-            best_v = max(
-                G.vertices - solution,
-                key=lambda v: len((G.adj[v] | {v}) & undom_seps),
-            )
-            if not ((G.adj[best_v] | {best_v}) & undom_seps):
-                # No single outside vertex helps; add remaining separators directly.
-                solution  |= undom_seps
-                dominated |= undom_seps
-                break
-            solution.add(best_v)
-            dominated.add(best_v)
-            dominated |= G.adj[best_v]
-            undom_seps -= dominated
+        # Greedily cover any separator not yet dominated: each step takes the vertex
+        # that dominates the most undominated separators (linear bucket greedy).
+        _greedy_cover(G, solution, dominated, separators)
 
         # ── Step 4: final verification & greedy repair ────────────────────────
         dominated = set()
@@ -833,54 +845,105 @@ def _make_minimal(
     Remove redundant vertices from *ds* while keeping it a valid DS.
 
     If *must_dominate* is given only those vertices need to remain dominated
-    (used after the inner-component phase, before separator repair, so that
-    inner-only domination is the criterion and separator-layer vertices are
-    still allowed to be pruned).  When *must_dominate* is None (the default)
-    every vertex in G must remain dominated.
+    (used after the inner-component phase, before separator repair); when it is
+    None every vertex in G must remain dominated.
 
-    The scan is repeated until no further vertex can be removed.
-    Time: O(|ds|² · n) — fast enough for all component sizes we encounter.
+    One pass over *ds* with the number of dominators of every vertex: a vertex is
+    removed when every vertex of its closed neighbourhood that must stay dominated
+    keeps another dominator.  Counts only decrease, so a vertex that cannot be
+    removed at its turn cannot be removed later, and the result is inclusion-minimal.
+    Time: O(n + m).
     """
     if must_dominate is None:
         must_dominate = G.vertices
 
     ds = set(ds)
-    changed = True
-    while changed:
-        changed = False
-        for v in sorted(ds):
-            test = ds - {v}
-            dom: Set[int] = set()
-            for u in test:
-                dom.add(u)
-                dom |= G.adj[u]
-            if must_dominate <= dom:
-                ds = test
-                changed = True
-                break     # restart scan so later vertices see updated ds
+    count: Dict[int, int] = {}
+    for v in ds:
+        count[v] = count.get(v, 0) + 1
+        for u in G.adj[v]:
+            count[u] = count.get(u, 0) + 1
+    for v in list(ds):
+        nbrs = G.adj[v]
+        if (v not in must_dominate or count[v] >= 2) and all(
+            count[u] >= 2 for u in nbrs if u in must_dominate
+        ):
+            ds.discard(v)
+            count[v] -= 1
+            for u in nbrs:
+                count[u] -= 1
     return ds
+
+
+def _greedy_cover(
+    G:         Graph,
+    solution:  Set[int],
+    dominated: Set[int],
+    targets:   Set[int],
+) -> None:
+    """
+    Add vertices to *solution* until every vertex of *targets* is in *dominated*.
+
+    Each step takes a vertex that dominates the most undominated targets (lazy bucket
+    priority queue: the gain of a vertex only decreases, so the top pointer only moves
+    down), and updates *solution* and *dominated* in place.  Every vertex dominates
+    itself, so the loop ends.  Time: O(n + m).
+    """
+    undominated = targets - dominated
+    if not undominated:
+        return
+    gain: Dict[int, int] = {}
+    for t in undominated:
+        gain[t] = gain.get(t, 0) + 1
+        for z in G.adj[t]:
+            gain[z] = gain.get(z, 0) + 1
+    top = max(gain.values())
+    buckets: List[List[int]] = [[] for _ in range(top + 1)]
+    for v, g in gain.items():
+        buckets[g].append(v)
+    while undominated:
+        pick = None
+        while top >= 1 and pick is None:
+            bucket = buckets[top]
+            while bucket:
+                cand = bucket.pop()
+                if gain[cand] == top and cand not in solution:
+                    pick = cand
+                    break
+            if pick is None:
+                top -= 1
+        if pick is None:
+            break
+        solution.add(pick)
+        dominated.add(pick)
+        newly = [pick] if pick in undominated else []
+        for w in G.adj[pick]:
+            dominated.add(w)
+            if w in undominated:
+                newly.append(w)
+        for w in newly:
+            undominated.discard(w)
+            gain[w] -= 1
+            if gain[w] >= 1:
+                buckets[gain[w]].append(w)
+            for z in G.adj[w]:
+                gain[z] -= 1
+                if gain[z] >= 1:
+                    buckets[gain[z]].append(z)
+        gain[pick] = 0
 
 
 def _greedy_repair(
     G:       Graph,
     partial: Set[int],
 ) -> Set[int]:
-    """Augment *partial* until it dominates every vertex."""
+    """Augment *partial* until it dominates every vertex.  Time: O(n + m)."""
     sol = set(partial)
     dominated: Set[int] = set()
     for v in sol:
         dominated.add(v)
         dominated |= G.adj[v]
-
-    while not (G.vertices <= dominated):
-        best_v = max(
-            G.vertices - sol,
-            key=lambda v: len((G.adj[v] | {v}) - dominated),
-        )
-        sol.add(best_v)
-        dominated.add(best_v)
-        dominated |= G.adj[best_v]
-
+    _greedy_cover(G, sol, dominated, G.vertices)
     return sol
 
 

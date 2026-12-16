@@ -1,7 +1,7 @@
 {
   "car_id": "CAR-003-high-degree",
   "title": "High-degree / dense regime probe of the near-threshold ratio hypothesis",
-  "generated": "2026-12-15T00:25:56.895426+00:00",
+  "generated": "2026-12-16T01:24:47.009242+00:00",
   "base_seed": 12345,
   "instances_requested": 1000,
   "solver": "furones.algorithm.find_dominating_set (v0.4.1, full portfolio)",
@@ -151,9 +151,9 @@
         1.6875
       ],
       "all_valid": true,
-      "mean_ratio": 1.0152,
-      "max_ratio": 1.5,
-      "pct_optimal": 96.5,
+      "mean_ratio": 1.0,
+      "max_ratio": 1.0,
+      "pct_optimal": 100.0,
       "pct_within_rho": 100.0
     }
   ],
@@ -162,9 +162,9 @@
     "all_high_degree": true,
     "all_valid": true,
     "pct_within_rho": 100.0,
-    "pct_optimal": 99.5,
-    "mean_ratio": 1.0022,
-    "max_ratio": 1.5,
+    "pct_optimal": 100.0,
+    "mean_ratio": 1.0,
+    "max_ratio": 1.0,
     "num_violations": 0
   }
 }

@@ -167,8 +167,10 @@ Corollary for approximation:
 Time complexity
 ---------------
 _run_cascade      O(V + E).  Every vertex is enqueued at most once (in_q
-                  guard).  Each edge is examined O(1) times across all cascade
-                  steps.
+                  guard).  Every other step reads each vertex and its
+                  neighbourhood O(1) times; the scans for a neighbour outside
+                  N_H[u] are limited to CASCADE_SCAN_FACTOR * (V + E) reads
+                  in one call.
 
 _spanning_forest_projection
                   O(V + E).  If the residual is already planar, one linear
@@ -198,6 +200,12 @@ from __future__ import annotations
 import networkx as nx
 from collections import deque
 from typing import Any, Callable, Dict, FrozenSet, Set, Tuple
+
+#: Work allowed to the scans that look for a neighbour outside ``N_H[u]`` in one cascade, in units of
+#: ``|V(H)| + |E(H)|``. A scan reads at most ``min(deg_H(w), |N_H[u]| + 1)`` entries, which summed over the
+#: forced vertices is not linear in general (a clique of kept vertices below many forced vertices); once the
+#: allowance is spent, the remaining neighbours are kept without a scan. Keeping a neighbour is always valid.
+CASCADE_SCAN_FACTOR = 8
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -231,6 +239,7 @@ def _run_cascade(
     # Seed: all degree-≤1 vertices in H.
     q:    deque[Any] = deque(v for v in H if H.degree(v) <= 1)
     in_q: Set[Any]   = set(q)
+    scan_budget: int = CASCADE_SCAN_FACTOR * (H.number_of_nodes() + H.number_of_edges())
 
     while q:
         v = q.popleft()
@@ -291,7 +300,17 @@ def _run_cascade(
             for w in neighbors_u:
                 if w is v or w == v:
                     continue                     # v already in to_remove
-                if any(x not in closed_u for x in H.neighbors(w)):
+                outer = scan_budget <= 0         # allowance spent: keep w without a scan
+                if not outer:
+                    for x in H.neighbors(w):
+                        scan_budget -= 1
+                        if x not in closed_u:
+                            outer = True         # has an outer H-neighbour
+                            break
+                        if scan_budget <= 0:
+                            outer = True         # allowance spent inside the scan: keep w
+                            break
+                if outer:
                     kept.append(w)               # has outer H-neighbours
                 else:
                     to_remove.add(w)             # purely inside N_H[u]
@@ -396,6 +415,7 @@ def _spanning_forest_projection(G: nx.Graph) -> nx.Graph:
 
 def reduce_to_tscc_for_ds(
     G: nx.Graph,
+    project_to_forest: bool = True,
 ) -> Tuple[nx.Graph, Set[Any], Callable[[Set[Any]], Set[Any]]]:
     """
     Reduce undirected graph *G* to a minimum-degree-2, **always-planar**
@@ -453,6 +473,11 @@ def reduce_to_tscc_for_ds(
 
     Lift correctness — see module docstring for the full proof.
 
+    With ``project_to_forest=False`` Phase 2 is skipped: ``G_reduced`` is then the residual of the
+    pendant/isolated cascade (Phase 1), which keeps every cycle of ``G`` that the cascade does not
+    remove, and is not necessarily planar.  ``OPT(G) = |forced_ds| + OPT(G_reduced)`` and the lift
+    are unchanged, since Phase 1 alone proves them.
+
     Complexity
     ----------
     Phase 1: O(V + E).
@@ -500,7 +525,7 @@ def reduce_to_tscc_for_ds(
     # residual is always projected to a DFS spanning forest, which is planar
     # by construction.  This avoids the practical overhead of planarity tests
     # on very large residual or auxiliary graphs.
-    if H.number_of_edges() > 0:
+    if project_to_forest and H.number_of_edges() > 0:
         # Step 2a: construct a planar spanning subgraph of H.
         # P has the same vertices as H but only a forest subset of edges.
         # Because every edge of P is also an edge of H ⊆ G, the lift

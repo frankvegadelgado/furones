@@ -18,7 +18,7 @@ result is the smallest set found, never larger than the smallest candidate.
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any, Iterable, List, Set, Tuple
+from typing import Any, Iterable, List, Optional, Set, Tuple
 
 import networkx as nx
 
@@ -40,37 +40,45 @@ def _dominates(adj: List[List[int]], members: Iterable[int]) -> bool:
     return all(covered)
 
 
-def _complete(adj: List[List[int]], seed: Iterable[int]) -> Set[int]:
+def _complete(adj: List[List[int]], seed: Iterable[int], meter: Optional[List[int]] = None) -> Set[int]:
     """The set ``seed`` completed into a dominating set: while some vertex is undominated, the vertex whose closed
     neighbourhood holds most undominated vertices is added. Gains are maintained incrementally and kept in buckets
-    (lazy entries), so the whole completion costs ``O(n + m)``."""
+    (lazy entries), so the whole completion costs ``O(n + m)``. When ``meter`` is a one-element list, the steps of the
+    completion (vertices visited and adjacency entries read) are added to ``meter[0]``."""
     n = len(adj)
+    work = n
     chosen = set(seed)
     dominated = [False] * n
     gain = [len(adj[v]) + 1 for v in range(n)]
     remaining = n
 
     def dominate(y: int) -> None:
-        nonlocal remaining
+        nonlocal remaining, work
         dominated[y] = True
         remaining -= 1
         gain[y] -= 1
+        work += 1 + len(adj[y])
         for z in adj[y]:
             gain[z] -= 1
 
     for v in chosen:
+        work += 1 + len(adj[v])
         for y in (v, *adj[v]):
             if not dominated[y]:
                 dominate(y)
     if remaining == 0:
+        if meter is not None:
+            meter[0] += work
         return chosen
     top = max(gain) if n else 0
     buckets: List[List[int]] = [[] for _ in range(top + 1)]
+    work += n + top + 1
     for v in range(n):
         if gain[v] > 0:
             buckets[gain[v]].append(v)
     level = top
     while remaining and level > 0:
+        work += 1
         if not buckets[level]:
             level -= 1
             continue
@@ -80,31 +88,45 @@ def _complete(adj: List[List[int]], seed: Iterable[int]) -> Set[int]:
                 buckets[gain[v]].append(v)
             continue
         chosen.add(v)
+        work += 1 + len(adj[v])
         for y in (v, *adj[v]):
             if not dominated[y]:
                 dominate(y)
+    if meter is not None:
+        meter[0] += work
     return chosen
 
 
-def _prune(adj: List[List[int]], members: Iterable[int]) -> Set[int]:
-    """Removes redundant vertices (smallest degree first, by counting sort) while the set stays dominating. ``O(n + m)``."""
+def _prune(adj: List[List[int]], members: Iterable[int], meter: Optional[List[int]] = None) -> Set[int]:
+    """Removes redundant vertices (smallest degree first, by counting sort) while the set stays dominating. ``O(n + m)``.
+    When ``meter`` is a one-element list, the steps (vertices visited and adjacency entries read) are added to
+    ``meter[0]``."""
     chosen = set(members)
+    work = len(adj)
     count = [0] * len(adj)
     for v in chosen:
         count[v] += 1
+        work += 1 + len(adj[v])
         for y in adj[v]:
             count[y] += 1
     top = max((len(adj[v]) for v in chosen), default=0)
     buckets: List[List[int]] = [[] for _ in range(top + 1)]
+    work += len(chosen) + top + 1
     for v in chosen:
         buckets[len(adj[v])].append(v)
     for bucket in buckets:
         for v in bucket:
-            if count[v] >= 2 and all(count[y] >= 2 for y in adj[v]):
-                chosen.discard(v)
-                count[v] -= 1
-                for y in adj[v]:
-                    count[y] -= 1
+            work += 1
+            if count[v] >= 2:
+                work += 1 + len(adj[v])
+                if all(count[y] >= 2 for y in adj[v]):
+                    chosen.discard(v)
+                    count[v] -= 1
+                    work += len(adj[v])
+                    for y in adj[v]:
+                        count[y] -= 1
+    if meter is not None:
+        meter[0] += work
     return chosen
 
 
@@ -117,11 +139,15 @@ def _search(adj: List[List[int]], members: Set[int], seed: int) -> Set[int]:
     return found if _dominates(adj, found) and len(found) <= len(members) else set(members)
 
 
-def union_reprune(adj: List[List[int]], candidates: List[Set[int]]) -> Set[int]:
-    """Vertices chosen by at least half of the candidates, completed and pruned."""
+def union_reprune(adj: List[List[int]], candidates: List[Set[int]], meter: Optional[List[int]] = None) -> Set[int]:
+    """Vertices chosen by at least half of the candidates, completed and pruned. When ``meter`` is a one-element
+    list, the steps of the whole strategy are added to ``meter[0]``: one for every vote counted, one for every
+    vertex with a vote, and the steps of the completion and of the pruning."""
     votes = Counter(v for c in candidates for v in c)
+    if meter is not None:
+        meter[0] += sum(len(c) for c in candidates) + len(votes)
     threshold = (len(candidates) + 1) // 2
-    return _prune(adj, _complete(adj, [v for v, k in votes.items() if k >= threshold]))
+    return _prune(adj, _complete(adj, [v for v, k in votes.items() if k >= threshold], meter), meter)
 
 
 def consensus_forcing(adj: List[List[int]], candidates: List[Set[int]], seed: int) -> Set[int]:
